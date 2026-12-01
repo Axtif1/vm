@@ -9,6 +9,7 @@ import { DEFAULT_SIZE_GUIDE } from "@/data/sizeGuide";
 import { DEFAULT_HERO_BANNER } from "@/data/heroBanner";
 import { formatPrice } from "@/utils/currency";
 import { getVideoUrl } from "@/utils/media";
+import { apiRequest, getAuthToken, setAuthToken, USER_SESSION_KEY } from "@/utils/api";
 import Logo from "@/components/Logo";
 import "./admin.css";
 import {
@@ -151,6 +152,12 @@ export default function AdminDashboardPage() {
   const [heroSavedToast, setHeroSavedToast] = useState(false);
   const [navSavedToast, setNavSavedToast] = useState(false);
   const [orderFilter, setOrderFilter] = useState("all");
+  const [inquiries, setInquiries] = useState([]);
+  const [adminUser, setAdminUser] = useState(null);
+  const [backendStatus, setBackendStatus] = useState("checking"); // 'checking' | 'connected' | 'unauthenticated' | 'offline'
+  const [isAdminLoginOpen, setIsAdminLoginOpen] = useState(false);
+  const [adminCreds, setAdminCreds] = useState({ email: "admin@vmind.in", password: "" });
+  const [adminAuthError, setAdminAuthError] = useState("");
 
   // Modals state
   const [isAddProductOpen, setIsAddProductOpen] = useState(false);
@@ -177,7 +184,70 @@ export default function AdminDashboardPage() {
     type: "percentage"
   });
 
-  // Hydrate from localStorage if exists
+  // Hydrate from localStorage first, then sync live data from Express + MongoDB
+  const loadAdminBackendData = async () => {
+    try {
+      await apiRequest("/health");
+    } catch {
+      setBackendStatus("offline");
+      return;
+    }
+
+    try {
+      const [prodRes, cfgRes] = await Promise.all([
+        apiRequest("/products"),
+        apiRequest("/config")
+      ]);
+      if (prodRes?.success && Array.isArray(prodRes.products)) {
+        setProducts(prodRes.products);
+        localStorage.setItem("vmind_admin_products", JSON.stringify(prodRes.products));
+      }
+      if (cfgRes?.success && cfgRes.config) {
+        if (cfgRes.config.hero_banner) setHeroBanner({ ...DEFAULT_HERO_BANNER, ...cfgRes.config.hero_banner });
+        if (cfgRes.config.campaign_banner) setCampaignBanner({ ...DEFAULT_CAMPAIGN_BANNER, ...cfgRes.config.campaign_banner });
+        if (cfgRes.config.category_section) setCategorySection({ ...DEFAULT_CATEGORY_SECTION, ...cfgRes.config.category_section });
+        if (cfgRes.config.size_guide) setSizeGuide({ ...DEFAULT_SIZE_GUIDE, ...cfgRes.config.size_guide });
+        if (Array.isArray(cfgRes.config.nav_links)) setHeaderNavLinks(cfgRes.config.nav_links);
+      }
+    } catch {
+      // ignore partial public read error
+    }
+
+    const token = getAuthToken();
+    if (!token) {
+      setBackendStatus("unauthenticated");
+      return;
+    }
+
+    try {
+      const meRes = await apiRequest("/auth/me");
+      if (meRes?.success && meRes.user?.role === "admin") {
+        setAdminUser(meRes.user);
+        setBackendStatus("connected");
+        const [ordersRes, couponsRes, contactRes] = await Promise.all([
+          apiRequest("/orders"),
+          apiRequest("/coupons"),
+          apiRequest("/contact")
+        ]);
+        if (ordersRes?.success && Array.isArray(ordersRes.orders)) {
+          setOrders(ordersRes.orders);
+          localStorage.setItem("vmind_admin_orders", JSON.stringify(ordersRes.orders));
+        }
+        if (couponsRes?.success && Array.isArray(couponsRes.coupons)) {
+          setCoupons(couponsRes.coupons);
+          localStorage.setItem("vmind_admin_coupons", JSON.stringify(couponsRes.coupons));
+        }
+        if (contactRes?.success && Array.isArray(contactRes.inquiries)) {
+          setInquiries(contactRes.inquiries);
+        }
+      } else {
+        setBackendStatus("unauthenticated");
+      }
+    } catch {
+      setBackendStatus("unauthenticated");
+    }
+  };
+
   useEffect(() => {
     try {
       const savedProducts = localStorage.getItem("vmind_admin_products");
@@ -213,7 +283,36 @@ export default function AdminDashboardPage() {
     } catch (e) {
       console.error(e);
     }
+
+    loadAdminBackendData();
   }, []);
+
+  const handleAdminSignIn = async (e, useDefaultAdmin = false) => {
+    if (e) e.preventDefault();
+    setAdminAuthError("");
+    const email = useDefaultAdmin ? "admin@vmind.in" : adminCreds.email;
+    const password = useDefaultAdmin ? "VmindAdmin2026!" : adminCreds.password;
+
+    try {
+      const res = await apiRequest("/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ email, password })
+      });
+      if (res?.success && res.token) {
+        if (res.user?.role !== "admin") {
+          setAdminAuthError("This account does not have admin privileges.");
+          return;
+        }
+        setAuthToken(res.token);
+        localStorage.setItem(USER_SESSION_KEY, JSON.stringify(res.user));
+        setAdminUser(res.user);
+        setIsAdminLoginOpen(false);
+        await loadAdminBackendData();
+      }
+    } catch (err) {
+      setAdminAuthError(err.message || "Admin authentication failed.");
+    }
+  };
 
   const handleSetTheme = (themeName) => {
     if (adminTheme === themeName) return;
@@ -230,11 +329,17 @@ export default function AdminDashboardPage() {
     handleSetTheme(nextTheme);
   };
 
-  const handleSaveCategories = (e) => {
+  const handleSaveCategories = async (e) => {
     if (e) e.preventDefault();
     try {
       localStorage.setItem("vmind_category_section", JSON.stringify(categorySection));
       window.dispatchEvent(new Event("vmind_categories_updated"));
+      if (backendStatus === "connected") {
+        await apiRequest("/config/category_section", {
+          method: "PUT",
+          body: JSON.stringify({ data: categorySection })
+        });
+      }
       setCategorySavedToast(true);
       setTimeout(() => setCategorySavedToast(false), 3500);
     } catch (err) {
@@ -242,12 +347,15 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const handleResetCategories = () => {
+  const handleResetCategories = async () => {
     if (confirm("Reset the category showcase tiles to the original 4 defaults?")) {
       setCategorySection(DEFAULT_CATEGORY_SECTION);
       try {
         localStorage.setItem("vmind_category_section", JSON.stringify(DEFAULT_CATEGORY_SECTION));
         window.dispatchEvent(new Event("vmind_categories_updated"));
+        if (backendStatus === "connected") {
+          await apiRequest("/config/category_section/reset", { method: "POST" });
+        }
         setCategorySavedToast(true);
         setTimeout(() => setCategorySavedToast(false), 3500);
       } catch (err) {}
@@ -283,11 +391,17 @@ export default function AdminDashboardPage() {
     setCategorySection({ ...categorySection, tiles: updatedTiles });
   };
 
-  const handleSaveSizeGuide = (e) => {
+  const handleSaveSizeGuide = async (e) => {
     if (e) e.preventDefault();
     try {
       localStorage.setItem("vmind_size_guide", JSON.stringify(sizeGuide));
       window.dispatchEvent(new Event("vmind_sizeguide_updated"));
+      if (backendStatus === "connected") {
+        await apiRequest("/config/size_guide", {
+          method: "PUT",
+          body: JSON.stringify({ data: sizeGuide })
+        });
+      }
       setSizeGuideSavedToast(true);
       setTimeout(() => setSizeGuideSavedToast(false), 3500);
     } catch (err) {
@@ -295,12 +409,15 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const handleResetSizeGuide = () => {
+  const handleResetSizeGuide = async () => {
     if (confirm("Reset the garment size chart to the original streetwear defaults?")) {
       setSizeGuide(DEFAULT_SIZE_GUIDE);
       try {
         localStorage.setItem("vmind_size_guide", JSON.stringify(DEFAULT_SIZE_GUIDE));
         window.dispatchEvent(new Event("vmind_sizeguide_updated"));
+        if (backendStatus === "connected") {
+          await apiRequest("/config/size_guide/reset", { method: "POST" });
+        }
         setSizeGuideSavedToast(true);
         setTimeout(() => setSizeGuideSavedToast(false), 3500);
       } catch (err) {}
@@ -327,11 +444,17 @@ export default function AdminDashboardPage() {
     setSizeGuide({ ...sizeGuide, rows: updatedRows });
   };
 
-  const handleSaveNav = (e) => {
+  const handleSaveNav = async (e) => {
     if (e) e.preventDefault();
     try {
       localStorage.setItem("vmind_nav_links", JSON.stringify(headerNavLinks));
       window.dispatchEvent(new Event("vmind_nav_updated"));
+      if (backendStatus === "connected") {
+        await apiRequest("/config/nav_links", {
+          method: "PUT",
+          body: JSON.stringify({ data: headerNavLinks })
+        });
+      }
       setNavSavedToast(true);
       setTimeout(() => setNavSavedToast(false), 3500);
     } catch (err) {
@@ -339,12 +462,15 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const handleResetNav = () => {
+  const handleResetNav = async () => {
     if (confirm("Reset the navigation bar menu links to the default catalog links?")) {
       setHeaderNavLinks(NAV_LINKS);
       try {
         localStorage.setItem("vmind_nav_links", JSON.stringify(NAV_LINKS));
         window.dispatchEvent(new Event("vmind_nav_updated"));
+        if (backendStatus === "connected") {
+          await apiRequest("/config/nav_links/reset", { method: "POST" });
+        }
         setNavSavedToast(true);
         setTimeout(() => setNavSavedToast(false), 3500);
       } catch (err) {}
@@ -374,11 +500,17 @@ export default function AdminDashboardPage() {
     setHeaderNavLinks(updated);
   };
 
-  const handleSaveHero = (e) => {
+  const handleSaveHero = async (e) => {
     if (e) e.preventDefault();
     try {
       localStorage.setItem("vmind_hero_banner", JSON.stringify(heroBanner));
       window.dispatchEvent(new Event("vmind_hero_updated"));
+      if (backendStatus === "connected") {
+        await apiRequest("/config/hero_banner", {
+          method: "PUT",
+          body: JSON.stringify({ data: heroBanner })
+        });
+      }
       setHeroSavedToast(true);
       setTimeout(() => setHeroSavedToast(false), 3500);
     } catch (err) {
@@ -386,23 +518,32 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const handleResetHero = () => {
+  const handleResetHero = async () => {
     if (confirm("Reset the hero video banner to the default 'NOW LIVE: NEW ARRIVALS' content?")) {
       setHeroBanner(DEFAULT_HERO_BANNER);
       try {
         localStorage.setItem("vmind_hero_banner", JSON.stringify(DEFAULT_HERO_BANNER));
         window.dispatchEvent(new Event("vmind_hero_updated"));
+        if (backendStatus === "connected") {
+          await apiRequest("/config/hero_banner/reset", { method: "POST" });
+        }
         setHeroSavedToast(true);
         setTimeout(() => setHeroSavedToast(false), 3500);
       } catch (err) {}
     }
   };
 
-  const handleSaveBanner = (e) => {
+  const handleSaveBanner = async (e) => {
     if (e) e.preventDefault();
     try {
       localStorage.setItem("vmind_campaign_banner", JSON.stringify(campaignBanner));
       window.dispatchEvent(new Event("vmind_banner_updated"));
+      if (backendStatus === "connected") {
+        await apiRequest("/config/campaign_banner", {
+          method: "PUT",
+          body: JSON.stringify({ data: campaignBanner })
+        });
+      }
       setBannerSavedToast(true);
       setTimeout(() => setBannerSavedToast(false), 3500);
     } catch (err) {
@@ -410,12 +551,15 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const handleResetBanner = () => {
+  const handleResetBanner = async () => {
     if (confirm("Reset the seasonal banner to the original Winter Collection '26 defaults?")) {
       setCampaignBanner(DEFAULT_CAMPAIGN_BANNER);
       try {
         localStorage.setItem("vmind_campaign_banner", JSON.stringify(DEFAULT_CAMPAIGN_BANNER));
         window.dispatchEvent(new Event("vmind_banner_updated"));
+        if (backendStatus === "connected") {
+          await apiRequest("/config/campaign_banner/reset", { method: "POST" });
+        }
         setBannerSavedToast(true);
         setTimeout(() => setBannerSavedToast(false), 3500);
       } catch (err) {}
@@ -481,8 +625,26 @@ export default function AdminDashboardPage() {
     );
   }, [products, searchQuery]);
 
-  const handleCreateProduct = (e) => {
+  const handleCreateProduct = async (e) => {
     e.preventDefault();
+    if (backendStatus === "connected") {
+      try {
+        const res = await apiRequest("/products", {
+          method: "POST",
+          body: JSON.stringify(newProduct)
+        });
+        if (res?.success && res.product) {
+          const updated = [res.product, ...products];
+          saveProducts(updated);
+          window.dispatchEvent(new Event("vmind_products_updated"));
+          setIsAddProductOpen(false);
+          return;
+        }
+      } catch (err) {
+        alert(err.message || "Failed to save product to MongoDB");
+      }
+    }
+
     const id = `sku-${String(products.length + 1).padStart(2, "0")}`;
     const productToAdd = {
       ...newProduct,
@@ -494,17 +656,36 @@ export default function AdminDashboardPage() {
     };
     const updated = [productToAdd, ...products];
     saveProducts(updated);
+    window.dispatchEvent(new Event("vmind_products_updated"));
     setIsAddProductOpen(false);
   };
 
-  const handleDeleteProduct = (id) => {
+  const handleDeleteProduct = async (id) => {
     if (confirm("Are you sure you want to remove this product from the catalog?")) {
+      if (backendStatus === "connected") {
+        try {
+          await apiRequest(`/products/${id}`, { method: "DELETE" });
+        } catch (err) {
+          console.error("Failed to delete product from backend:", err);
+        }
+      }
       const updated = products.filter((p) => p.id !== id);
       saveProducts(updated);
+      window.dispatchEvent(new Event("vmind_products_updated"));
     }
   };
 
-  const handleUpdateOrderStatus = (orderId, newStatus) => {
+  const handleUpdateOrderStatus = async (orderId, newStatus) => {
+    if (backendStatus === "connected") {
+      try {
+        await apiRequest(`/orders/${orderId}/status`, {
+          method: "PATCH",
+          body: JSON.stringify({ status: newStatus })
+        });
+      } catch (err) {
+        console.error("Failed to update order status in backend:", err);
+      }
+    }
     const updated = orders.map((o) =>
       o.id === orderId ? { ...o, status: newStatus } : o
     );
@@ -514,9 +695,26 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const handleCreateCoupon = (e) => {
+  const handleCreateCoupon = async (e) => {
     e.preventDefault();
     if (!newCoupon.code.trim()) return;
+    if (backendStatus === "connected") {
+      try {
+        const res = await apiRequest("/coupons", {
+          method: "POST",
+          body: JSON.stringify(newCoupon)
+        });
+        if (res?.success && res.coupon) {
+          saveCoupons([res.coupon, ...coupons]);
+          setNewCoupon({ code: "", discount: 10, type: "percentage" });
+          setIsAddCouponOpen(false);
+          return;
+        }
+      } catch (err) {
+        alert(err.message || "Failed to create coupon in MongoDB");
+        return;
+      }
+    }
     const couponToAdd = {
       code: newCoupon.code.trim().toUpperCase(),
       discount: parseInt(newCoupon.discount, 10),
@@ -530,7 +728,14 @@ export default function AdminDashboardPage() {
     setIsAddCouponOpen(false);
   };
 
-  const handleDeleteCoupon = (code) => {
+  const handleDeleteCoupon = async (code) => {
+    if (backendStatus === "connected") {
+      try {
+        await apiRequest(`/coupons/${encodeURIComponent(code)}`, { method: "DELETE" });
+      } catch (err) {
+        console.error("Failed to delete coupon from backend:", err);
+      }
+    }
     const updated = coupons.filter((c) => c.code !== code);
     saveCoupons(updated);
   };
@@ -785,7 +990,69 @@ export default function AdminDashboardPage() {
 
         {/* CONTENT AREA */}
         <div className="admin-content">
-          
+
+          {/* MongoDB + Express Backend Sync Banner */}
+          {backendStatus === "unauthenticated" && (
+            <div style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "12px",
+              padding: "12px 18px",
+              borderRadius: "10px",
+              backgroundColor: "rgba(17, 113, 108, 0.14)",
+              border: "1px solid rgba(17, 113, 108, 0.4)",
+              fontSize: "12px"
+            }}>
+              <div>
+                <strong style={{ color: "#1ad1c7" }}>Express + MongoDB Backend Detected:</strong>{" "}
+                <span style={{ color: "#cbd5e1" }}>
+                  Authenticate as Store Admin to persist edits, orders, coupons &amp; products directly into MongoDB.
+                </span>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <button
+                  type="button"
+                  onClick={() => handleAdminSignIn(null, true)}
+                  className="admin-pill-btn"
+                  style={{ padding: "6px 14px", fontSize: "10px" }}
+                >
+                  <Sparkles style={{ width: "12px", height: "12px" }} />
+                  <span>1-Click Admin Connect</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsAdminLoginOpen(true)}
+                  className="admin-outline-btn"
+                  style={{ padding: "6px 12px", fontSize: "10px" }}
+                >
+                  Admin Login
+                </button>
+              </div>
+            </div>
+          )}
+
+          {backendStatus === "connected" && adminUser && (
+            <div style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "10px",
+              padding: "8px 16px",
+              borderRadius: "8px",
+              backgroundColor: "rgba(16, 185, 129, 0.08)",
+              border: "1px solid rgba(16, 185, 129, 0.25)",
+              fontSize: "11px",
+              color: "#34d399"
+            }}>
+              <span>● MongoDB Connected &amp; Authenticated as <strong>{adminUser.email}</strong></span>
+              <span style={{ fontSize: "10px", color: "#94a3b8", textTransform: "uppercase" }}>
+                Live Database Sync Active
+              </span>
+            </div>
+          )}
+
           {/* ==================== TAB 1: DASHBOARD ==================== */}
           {activeTab === "dashboard" && (
             <>
@@ -2957,24 +3224,59 @@ export default function AdminDashboardPage() {
 
           {/* ==================== TAB 6: SETTINGS ==================== */}
           {activeTab === "settings" && (
-            <div className="admin-card" style={{ padding: "24px", maxWidth: "600px" }}>
-              <h3 className="admin-card-title" style={{ borderBottom: "1px solid #1e2633", paddingBottom: "12px", marginBottom: "16px" }}>
-                Jaipur Headquarters &amp; Fulfillment
-              </h3>
+            <div style={{ display: "flex", flexDirection: "column", gap: "20px", maxWidth: "820px" }}>
+              <div className="admin-card" style={{ padding: "24px" }}>
+                <h3 className="admin-card-title" style={{ borderBottom: "1px solid #1e2633", paddingBottom: "12px", marginBottom: "16px" }}>
+                  Jaipur Headquarters &amp; Fulfillment
+                </h3>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: "14px", fontSize: "12px" }}>
-                <div>
-                  <span className="admin-form-label">Brand Name</span>
-                  <input type="text" disabled value="V-MIND FASHION" className="admin-form-input" style={{ width: "100%", marginTop: "4px" }} />
+                <div style={{ display: "flex", flexDirection: "column", gap: "14px", fontSize: "12px" }}>
+                  <div>
+                    <span className="admin-form-label">Brand Name</span>
+                    <input type="text" disabled value="V-MIND FASHION" className="admin-form-input" style={{ width: "100%", marginTop: "4px" }} />
+                  </div>
+                  <div>
+                    <span className="admin-form-label">Fulfillment Warehouse</span>
+                    <input type="text" disabled value="Sirsi Road, Jaipur, Rajasthan 302012, India" className="admin-form-input" style={{ width: "100%", marginTop: "4px" }} />
+                  </div>
+                  <div>
+                    <span className="admin-form-label">Customer Support Line</span>
+                    <input type="text" disabled value="+91 86195 91338 (Mon–Sat 11:30 AM – 7:00 PM IST)" className="admin-form-input" style={{ width: "100%", marginTop: "4px" }} />
+                  </div>
                 </div>
-                <div>
-                  <span className="admin-form-label">Fulfillment Warehouse</span>
-                  <input type="text" disabled value="Sirsi Road, Jaipur, Rajasthan 302012, India" className="admin-form-input" style={{ width: "100%", marginTop: "4px" }} />
+              </div>
+
+              {/* Customer Inquiries from /contact */}
+              <div className="admin-card" style={{ padding: "24px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #1e2633", paddingBottom: "12px", marginBottom: "16px" }}>
+                  <div>
+                    <h3 className="admin-card-title">Customer Contact Inquiries</h3>
+                    <p className="admin-card-subtitle">Messages submitted from the /contact page stored in MongoDB</p>
+                  </div>
+                  <span className="status-badge status-delivered">{inquiries.length} Total</span>
                 </div>
-                <div>
-                  <span className="admin-form-label">Customer Support Line</span>
-                  <input type="text" disabled value="+91 86195 91338 (Mon–Sat 11:30 AM – 7:00 PM IST)" className="admin-form-input" style={{ width: "100%", marginTop: "4px" }} />
-                </div>
+
+                {inquiries.length === 0 ? (
+                  <p style={{ fontSize: "12px", color: "#64748b", margin: 0 }}>
+                    {backendStatus === "connected"
+                      ? "No customer inquiries submitted yet."
+                      : "Connect as Store Admin to load customer inquiries from MongoDB."}
+                  </p>
+                ) : (
+                  <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                    {inquiries.map((inq) => (
+                      <div key={inq._id} style={{ padding: "14px", borderRadius: "8px", backgroundColor: "#0e131a", border: "1px solid #1e2633" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
+                          <span style={{ fontWeight: "700", fontSize: "12px", color: "#ffffff" }}>
+                            {inq.name} <span style={{ color: "#64748b", fontWeight: "400" }}>({inq.email})</span>
+                          </span>
+                          <span className="status-badge status-processing">{inq.status}</span>
+                        </div>
+                        <p style={{ fontSize: "12px", color: "#cbd5e1", margin: 0, lineHeight: 1.5 }}>{inq.message}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -3148,6 +3450,71 @@ export default function AdminDashboardPage() {
                 Close
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==================== ADMIN AUTHENTICATION MODAL ==================== */}
+      {isAdminLoginOpen && (
+        <div className="admin-modal-overlay">
+          <div className="admin-modal-box">
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #1e2633", paddingBottom: "12px" }}>
+              <h3 style={{ fontSize: "14px", fontWeight: "800", textTransform: "uppercase", color: "#fff", margin: 0 }}>
+                Store Admin Authentication
+              </h3>
+              <button onClick={() => setIsAdminLoginOpen(false)} style={{ background: "none", border: "none", color: "#94a3b8", cursor: "pointer" }}>
+                <X style={{ width: "18px", height: "18px" }} />
+              </button>
+            </div>
+
+            {adminAuthError && (
+              <div style={{ padding: "10px", borderRadius: "8px", backgroundColor: "rgba(239,68,68,0.15)", color: "#fca5a5", fontSize: "11px" }}>
+                {adminAuthError}
+              </div>
+            )}
+
+            <form onSubmit={(e) => handleAdminSignIn(e, false)} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+              <div className="admin-form-group">
+                <label className="admin-form-label">Admin Email</label>
+                <input
+                  type="email"
+                  required
+                  value={adminCreds.email}
+                  onChange={(e) => setAdminCreds({ ...adminCreds, email: e.target.value })}
+                  className="admin-form-input"
+                />
+              </div>
+
+              <div className="admin-form-group">
+                <label className="admin-form-label">Admin Password</label>
+                <input
+                  type="password"
+                  required
+                  placeholder="VmindAdmin2026!"
+                  value={adminCreds.password}
+                  onChange={(e) => setAdminCreds({ ...adminCreds, password: e.target.value })}
+                  className="admin-form-input"
+                />
+              </div>
+
+              <div style={{ display: "flex", gap: "10px", paddingTop: "12px", borderTop: "1px solid #1e2633" }}>
+                <button
+                  type="button"
+                  onClick={() => handleAdminSignIn(null, true)}
+                  className="admin-outline-btn"
+                  style={{ flex: 1, justifyContent: "center" }}
+                >
+                  Use Default Seed Admin
+                </button>
+                <button
+                  type="submit"
+                  className="admin-pill-btn"
+                  style={{ flex: 1, justifyContent: "center" }}
+                >
+                  Authenticate
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

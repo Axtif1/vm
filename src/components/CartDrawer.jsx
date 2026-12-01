@@ -21,6 +21,7 @@ import {
 
 export default function CartDrawer() {
   const {
+    products,
     cart,
     isCartOpen,
     setIsCartOpen,
@@ -52,7 +53,8 @@ export default function CartDrawer() {
 
   // Get suggested items not currently in cart
   const cartProductIds = new Set(cart.map((item) => item.productId));
-  const suggestedProducts = PRODUCTS.filter((p) => !cartProductIds.has(p.id)).slice(0, 8);
+  const catalogList = products && products.length > 0 ? products : PRODUCTS;
+  const suggestedProducts = catalogList.filter((p) => !cartProductIds.has(p.id)).slice(0, 8);
 
   // Lock body scrolling when cart drawer is open
   React.useEffect(() => {
@@ -80,14 +82,15 @@ export default function CartDrawer() {
 
   if (!isCartOpen) return null;
 
-  const handleApplyCoupon = (e) => {
+  const handleApplyCoupon = async (e) => {
     e.preventDefault();
     if (!inputCode) return;
     setIsApplying(true);
-    setTimeout(() => {
-      applyDiscount(inputCode);
+    try {
+      await applyDiscount(inputCode);
+    } finally {
       setIsApplying(false);
-    }, 300);
+    }
   };
 
   return (

@@ -6,6 +6,7 @@ import { notFound, useRouter } from "next/navigation";
 import { PRODUCTS } from "@/data/products";
 import { DEFAULT_SIZE_GUIDE } from "@/data/sizeGuide";
 import { formatPrice } from "@/utils/currency";
+import { apiRequest } from "@/utils/api";
 import { useCart } from "@/context/CartContext";
 import ProductCard from "@/components/ProductCard";
 import { getVideoUrl } from "@/utils/media";
@@ -27,13 +28,14 @@ export default function ProductDetailPage({ params }) {
   const router = useRouter();
   const unwrappedParams = use(params);
   const productId = unwrappedParams.id;
-  const product = PRODUCTS.find((p) => p.id === productId || p.slug === productId);
+  const { products: contextProducts, addToCart } = useCart();
+  const catalog = contextProducts && contextProducts.length > 0 ? contextProducts : PRODUCTS;
+  const product = catalog.find((p) => p.id === productId || p.slug === productId);
 
   if (!product) {
     notFound();
   }
 
-  const { addToCart } = useCart();
   const [selectedImage, setSelectedImage] = useState(product.primaryImage);
   const [isVideoView, setIsVideoView] = useState(false);
   const [selectedSize, setSelectedSize] = useState(product.sizes[0] || "L");
@@ -55,7 +57,21 @@ export default function ProductDetailPage({ params }) {
       }
     };
 
+    const fetchSizeGuideFromApi = async () => {
+      try {
+        const res = await apiRequest("/config/size_guide");
+        if (res?.success && res.data) {
+          const merged = { ...DEFAULT_SIZE_GUIDE, ...res.data };
+          setSizeGuide(merged);
+          localStorage.setItem("vmind_size_guide", JSON.stringify(merged));
+        }
+      } catch {
+        // Offline fallback
+      }
+    };
+
     loadSizeGuide();
+    fetchSizeGuideFromApi();
 
     window.addEventListener("storage", loadSizeGuide);
     window.addEventListener("vmind_sizeguide_updated", loadSizeGuide);
@@ -78,7 +94,7 @@ export default function ProductDetailPage({ params }) {
   };
 
   // Related products
-  const relatedProducts = PRODUCTS.filter(
+  const relatedProducts = catalog.filter(
     (p) => p.id !== product.id && (p.category === product.category || p.isBestseller)
   ).slice(0, 4);
 

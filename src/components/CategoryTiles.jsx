@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { apiRequest } from "@/utils/api";
 import { DEFAULT_CATEGORY_SECTION } from "@/data/categories";
 
 export default function CategoryTiles() {
@@ -21,7 +22,21 @@ export default function CategoryTiles() {
       }
     };
 
+    const fetchConfigFromApi = async () => {
+      try {
+        const res = await apiRequest("/config/category_section");
+        if (res?.success && res.data) {
+          const merged = { ...DEFAULT_CATEGORY_SECTION, ...res.data };
+          setConfig(merged);
+          localStorage.setItem("vmind_category_section", JSON.stringify(merged));
+        }
+      } catch {
+        // Offline fallback
+      }
+    };
+
     loadConfig();
+    fetchConfigFromApi();
 
     window.addEventListener("storage", loadConfig);
     window.addEventListener("vmind_categories_updated", loadConfig);

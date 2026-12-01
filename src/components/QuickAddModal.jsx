@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/utils/currency";
+import { apiRequest } from "@/utils/api";
 import { DEFAULT_SIZE_GUIDE } from "@/data/sizeGuide";
 import { X, Check, Ruler } from "lucide-react";
 
@@ -29,7 +30,20 @@ export default function QuickAddModal() {
         console.error(e);
       }
     };
+    const fetchSizeGuideFromApi = async () => {
+      try {
+        const res = await apiRequest("/config/size_guide");
+        if (res?.success && res.data) {
+          const merged = { ...DEFAULT_SIZE_GUIDE, ...res.data };
+          setSizeGuide(merged);
+          localStorage.setItem("vmind_size_guide", JSON.stringify(merged));
+        }
+      } catch {
+        // Offline fallback
+      }
+    };
     loadSizeGuide();
+    fetchSizeGuideFromApi();
     window.addEventListener("storage", loadSizeGuide);
     window.addEventListener("vmind_sizeguide_updated", loadSizeGuide);
     return () => {

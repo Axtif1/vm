@@ -3,10 +3,13 @@
 import React, { useState, useMemo, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { PRODUCTS, COLLECTIONS, CATEGORIES } from "@/data/products";
+import { useCart } from "@/context/CartContext";
 import ProductCard from "@/components/ProductCard";
 import { SlidersHorizontal, ArrowUpDown, ChevronDown, Check } from "lucide-react";
 
 function ShopContent() {
+  const { products: contextProducts } = useCart();
+  const catalog = contextProducts && contextProducts.length > 0 ? contextProducts : PRODUCTS;
   const searchParams = useSearchParams();
   const collectionParam = searchParams.get("collection");
   const categoryParam = searchParams.get("category");
@@ -24,7 +27,7 @@ function ShopContent() {
 
   // Filter products
   const filteredProducts = useMemo(() => {
-    return PRODUCTS.filter((product) => {
+    return catalog.filter((product) => {
       // Category / Collection check
       if (selectedCategory !== "all") {
         const matchesCategory = product.category === selectedCategory;
@@ -47,7 +50,7 @@ function ShopContent() {
       if (sortBy === "rating") return b.rating - a.rating;
       return 0; // featured
     });
-  }, [selectedCategory, maxPriceParam, sortBy]);
+  }, [catalog, selectedCategory, maxPriceParam, sortBy]);
 
   // Current collection info
   const currentCollection = COLLECTIONS.find((c) => c.id === selectedCategory);

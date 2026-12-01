@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getVideoUrl } from "@/utils/media";
+import { apiRequest } from "@/utils/api";
 import { DEFAULT_CAMPAIGN_BANNER } from "@/data/campaign";
 
 export default function WinterBanner() {
@@ -22,7 +23,21 @@ export default function WinterBanner() {
       }
     };
 
+    const fetchBannerFromApi = async () => {
+      try {
+        const res = await apiRequest("/config/campaign_banner");
+        if (res?.success && res.data) {
+          const merged = { ...DEFAULT_CAMPAIGN_BANNER, ...res.data };
+          setBanner(merged);
+          localStorage.setItem("vmind_campaign_banner", JSON.stringify(merged));
+        }
+      } catch {
+        // Offline fallback already loaded via loadBanner()
+      }
+    };
+
     loadBanner();
+    fetchBannerFromApi();
 
     // Cross-tab and same-tab real-time sync listeners
     window.addEventListener("storage", loadBanner);

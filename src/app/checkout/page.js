@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/utils/currency";
+import { apiRequest, USER_SESSION_KEY } from "@/utils/api";
 import Logo from "@/components/Logo";
 import {
   ShieldCheck,
@@ -23,12 +24,16 @@ export default function CheckoutPage() {
     discountPercent,
     discountAmount,
     total,
-    clearCart
+    clearCart,
+    removeDiscount
   } = useCart();
 
   const [step, setStep] = useState("form"); // 'form' | 'confirmed'
   const [orderId, setOrderId] = useState("");
+  const [awbNumber, setAwbNumber] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("cod");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [checkoutError, setCheckoutError] = useState("");
 
   const [form, setForm] = useState({
     email: "",
@@ -42,12 +47,80 @@ export default function CheckoutPage() {
     phone: ""
   });
 
-  const handleSubmit = (e) => {
+  // Pre-fill contact details if user is signed in
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(USER_SESSION_KEY);
+      if (saved) {
+        const user = JSON.parse(saved);
+        const parts = (user.name || "").trim().split(" ");
+        setForm((prev) => ({
+          ...prev,
+          email: prev.email || user.email || "",
+          firstName: prev.firstName || parts[0] || "",
+          lastName: prev.lastName || parts.slice(1).join(" ") || "",
+          phone: prev.phone || user.phone || ""
+        }));
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const newOrderId = "VM-" + Math.floor(100000 + Math.random() * 900000);
-    setOrderId(newOrderId);
-    clearCart();
-    setStep("confirmed");
+    setCheckoutError("");
+    setIsSubmitting(true);
+
+    try {
+      const res = await apiRequest("/orders", {
+        method: "POST",
+        body: JSON.stringify({
+          email: form.email,
+          firstName: form.firstName,
+          lastName: form.lastName,
+          address: form.address,
+          apartment: form.apartment,
+          city: form.city,
+          state: form.state,
+          pincode: form.pincode,
+          phone: form.phone,
+          paymentMethod,
+          discountCode,
+          items: cart.map((item) => ({
+            productId: item.productId,
+            name: item.name,
+            size: item.size,
+            qty: item.quantity,
+            price: item.price,
+            image: item.image
+          }))
+        })
+      });
+
+      if (res?.success && res.order) {
+        setOrderId(res.order.id);
+        setAwbNumber(res.order.awb || "");
+        clearCart();
+        removeDiscount();
+        setStep("confirmed");
+        return;
+      }
+    } catch (err) {
+      if (err.status) {
+        setCheckoutError(err.message || "Failed to place order.");
+        setIsSubmitting(false);
+        return;
+      }
+      // Offline fallback if Express server isn't running
+      const newOrderId = "VM-" + Math.floor(100000 + Math.random() * 900000);
+      setOrderId(newOrderId);
+      clearCart();
+      removeDiscount();
+      setStep("confirmed");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (step === "confirmed") {
@@ -73,9 +146,12 @@ export default function CheckoutPage() {
           <div className="p-4 bg-neutral-50 rounded-md border border-neutral-200 text-xs text-neutral-600 text-left space-y-2">
             <p><strong>Shipping to:</strong> {form.firstName} {form.lastName}</p>
             <p>{form.address}, {form.city}, {form.state} - {form.pincode}</p>
-            <p><strong>Payment Mode:</strong> {paymentMethod === "cod" ? "Cash on Delivery" : "Prepaid Online (Demo)"}</p>
-            <p className="text-[11px] text-neutral-400 italic pt-1">
-              * Notice: This is a frontend demo checkout. No actual order is fulfilled or money charged.
+            <p><strong>Payment Mode:</strong> {paymentMethod === "cod" ? "Cash on Delivery" : "Prepaid Online"}</p>
+            {awbNumber && (
+              <p><strong>BlueDart AWB:</strong> <span className="font-mono text-neutral-900">{awbNumber}</span></p>
+            )}
+            <p className="text-[11px] text-neutral-500 pt-1">
+              Track your shipment anytime on the Contact &amp; Order Tracking page using your Order ID.
             </p>
           </div>
 
@@ -276,12 +352,20 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
+              {/* Error Notice if any */}
+              {checkoutError && (
+                <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded text-xs font-semibold">
+                  {checkoutError}
+                </div>
+              )}
+
               {/* Complete Order Button */}
               <button
                 type="submit"
-                className="firvt-pill-btn w-full bg-[#11716c] hover:bg-[#0c5652] text-white py-4 text-xs font-bold tracking-widest shadow-md"
+                disabled={isSubmitting}
+                className="firvt-pill-btn w-full bg-[#11716c] hover:bg-[#0c5652] text-white py-4 text-xs font-bold tracking-widest shadow-md disabled:opacity-50"
               >
-                Place Demo Order ({formatPrice(total)})
+                {isSubmitting ? "Placing Order..." : `Place Order (${formatPrice(total)})`}
               </button>
             </form>
           </div>

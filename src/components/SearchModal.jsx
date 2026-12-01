@@ -8,7 +8,8 @@ import { formatPrice } from "@/utils/currency";
 import { Search, X, ArrowRight } from "lucide-react";
 
 export default function SearchModal() {
-  const { isSearchOpen, setIsSearchOpen } = useCart();
+  const { products: contextProducts, isSearchOpen, setIsSearchOpen } = useCart();
+  const catalog = contextProducts && contextProducts.length > 0 ? contextProducts : PRODUCTS;
   const [query, setQuery] = useState("");
   const inputRef = useRef(null);
 
@@ -48,10 +49,10 @@ export default function SearchModal() {
 
   const filteredProducts = query.trim() === ""
     ? []
-    : PRODUCTS.filter((p) =>
+    : catalog.filter((p) =>
         p.name.toLowerCase().includes(query.toLowerCase()) ||
         p.category.toLowerCase().includes(query.toLowerCase()) ||
-        p.subtitle.toLowerCase().includes(query.toLowerCase()) ||
+        (p.subtitle && p.subtitle.toLowerCase().includes(query.toLowerCase())) ||
         (p.tag && p.tag.toLowerCase().includes(query.toLowerCase()))
       );
 
@@ -123,7 +124,7 @@ export default function SearchModal() {
                   Trending Pieces
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {PRODUCTS.slice(0, 3).map((item) => (
+                  {catalog.slice(0, 3).map((item) => (
                     <Link
                       key={item.id}
                       href={`/products/${item.id}`}

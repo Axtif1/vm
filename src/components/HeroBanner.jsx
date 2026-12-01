@@ -4,6 +4,7 @@ import React, { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowRight, Volume2, VolumeX } from "lucide-react";
 import { getVideoUrl } from "@/utils/media";
+import { apiRequest } from "@/utils/api";
 import { DEFAULT_HERO_BANNER } from "@/data/heroBanner";
 
 export default function HeroBanner() {
@@ -23,7 +24,21 @@ export default function HeroBanner() {
       }
     };
 
+    const fetchHeroFromApi = async () => {
+      try {
+        const res = await apiRequest("/config/hero_banner");
+        if (res?.success && res.data) {
+          const merged = { ...DEFAULT_HERO_BANNER, ...res.data };
+          setHero(merged);
+          localStorage.setItem("vmind_hero_banner", JSON.stringify(merged));
+        }
+      } catch {
+        // Offline fallback already loaded via loadHero()
+      }
+    };
+
     loadHero();
+    fetchHeroFromApi();
 
     window.addEventListener("storage", loadHero);
     window.addEventListener("vmind_hero_updated", loadHero);

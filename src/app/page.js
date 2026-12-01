@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { PRODUCTS } from "@/data/products";
+import { useCart } from "@/context/CartContext";
 import ProductCard from "@/components/ProductCard";
 import HeroBanner from "@/components/HeroBanner";
 import BrandFeatures from "@/components/BrandFeatures";
@@ -12,18 +13,21 @@ import VideoReelsSection from "@/components/VideoReelsSection";
 import { ArrowRight } from "lucide-react";
 
 export default function HomePage() {
+  const { products: contextProducts } = useCart();
+  const catalog = contextProducts && contextProducts.length > 0 ? contextProducts : PRODUCTS;
+
   // New Arrivals (first 4 or 8)
-  const newArrivals = PRODUCTS.filter(
-    (p) => p.collections.includes("new-arrivals") || p.isNew
+  const newArrivals = catalog.filter(
+    (p) => p.collections?.includes("new-arrivals") || p.isNew
   ).slice(0, 8);
 
   // Best Sellers (first 4)
-  const bestSellers = PRODUCTS.filter(
-    (p) => p.isBestseller || p.collections.includes("best-sellers")
+  const bestSellers = catalog.filter(
+    (p) => p.isBestseller || p.collections?.includes("best-sellers")
   ).slice(0, 4);
 
   // Waffle Collection items (first 3 or 4)
-  const waffleItems = PRODUCTS.filter(
+  const waffleItems = catalog.filter(
     (p) => p.isWaffle || p.category === "waffle-collection"
   ).slice(0, 4);
 

@@ -4,6 +4,13 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  apiRequest,
+  getAuthToken,
+  setAuthToken,
+  clearAuthSession,
+  USER_SESSION_KEY
+} from "@/utils/api";
+import {
   User,
   Mail,
   Lock,
@@ -46,16 +53,41 @@ export default function LoginPage() {
   const [showRegPassword, setShowRegPassword] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(true);
 
-  // Check persistent session on load
+  // Check persistent session on load (hydrate from Express + MongoDB if token present)
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("vmind_user_session");
-      if (saved) {
-        setCurrentUser(JSON.parse(saved));
+    const hydrateSession = async () => {
+      const token = getAuthToken();
+      if (token) {
+        try {
+          const res = await apiRequest("/auth/me");
+          if (res?.success && res.user) {
+            setCurrentUser(res.user);
+            try {
+              localStorage.setItem(USER_SESSION_KEY, JSON.stringify(res.user));
+            } catch {
+              // ignore
+            }
+            return;
+          }
+        } catch (err) {
+          if (err.status === 401) {
+            clearAuthSession();
+            return;
+          }
+        }
       }
-    } catch {
-      // ignore
-    }
+
+      try {
+        const saved = localStorage.getItem(USER_SESSION_KEY);
+        if (saved) {
+          setCurrentUser(JSON.parse(saved));
+        }
+      } catch {
+        // ignore
+      }
+    };
+
+    hydrateSession();
   }, []);
 
   const handleQuickDemo = () => {
@@ -63,11 +95,11 @@ export default function LoginPage() {
     setLoginPassword("VmindLuxury2026!");
     setFeedback({
       type: "info",
-      text: "Demo credentials filled in. Click 'Sign In to Account' to proceed."
+      text: "Demo customer credentials filled in. Click 'Sign In to Account' to proceed."
     });
   };
 
-  const handleLoginSubmit = (e) => {
+  const handleLoginSubmit = async (e) => {
     e.preventDefault();
     setFeedback(null);
 
@@ -81,48 +113,43 @@ export default function LoginPage() {
     }
 
     setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      const derivedName = loginEmail.includes("@")
-        ? loginEmail
-            .split("@")[0]
-            .replace(/[._]/g, " ")
-            .replace(/\b\w/g, (c) => c.toUpperCase())
-        : "V-Mind VIP Member";
-
-      const session = {
-        name: derivedName,
-        email: loginEmail,
-        phone: "+91 86195 91338",
-        memberTier: "ARCHIVE VIP",
-        joinedDate: "November 2026",
-        recentOrders: [
-          {
-            id: "VM-90412",
-            date: "Today, 04:22 PM",
-            items: "Frost Clasp Hoodie - Black (Size: L)",
-            total: "₹3,999",
-            status: "In Transit with BlueDart Express",
-            awb: "BLUEDART-8829104"
-          }
-        ]
-      };
-
-      try {
-        localStorage.setItem("vmind_user_session", JSON.stringify(session));
-      } catch {
-        // ignore
-      }
-
-      setCurrentUser(session);
-      setFeedback({
-        type: "success",
-        text: `Welcome back, ${session.name}! Session authenticated successfully.`
+    try {
+      const res = await apiRequest("/auth/login", {
+        method: "POST",
+        body: JSON.stringify({
+          email: loginEmail.trim(),
+          password: loginPassword
+        })
       });
-    }, 450);
+
+      if (res?.success && res.user) {
+        setAuthToken(res.token);
+        try {
+          localStorage.setItem(USER_SESSION_KEY, JSON.stringify(res.user));
+        } catch {
+          // ignore
+        }
+        setCurrentUser(res.user);
+        setFeedback({
+          type: "success",
+          text: `Welcome back, ${res.user.name}! Authenticated with V-MIND server.`
+        });
+      }
+    } catch (err) {
+      if (err.status) {
+        setFeedback({ type: "error", text: err.message || "Invalid email or password." });
+      } else {
+        setFeedback({
+          type: "error",
+          text: "Cannot reach backend server (http://localhost:5000). Make sure Express + MongoDB is running."
+        });
+      }
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleRegisterSubmit = (e) => {
+  const handleRegisterSubmit = async (e) => {
     e.preventDefault();
     setFeedback(null);
 
@@ -152,37 +179,46 @@ export default function LoginPage() {
     }
 
     setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      const session = {
-        name: regName.trim(),
-        email: regEmail.trim(),
-        phone: regPhone.trim().startsWith("+91") ? regPhone.trim() : `+91 ${regPhone.trim()}`,
-        memberTier: "ARCHIVE MEMBER",
-        joinedDate: "Today",
-        recentOrders: []
-      };
-
-      try {
-        localStorage.setItem("vmind_user_session", JSON.stringify(session));
-      } catch {
-        // ignore
-      }
-
-      setCurrentUser(session);
-      setFeedback({
-        type: "success",
-        text: `Account created! Welcome to V-Mind Fashion, ${session.name}.`
+    try {
+      const res = await apiRequest("/auth/register", {
+        method: "POST",
+        body: JSON.stringify({
+          name: regName.trim(),
+          email: regEmail.trim(),
+          phone: regPhone.trim(),
+          password: regPassword
+        })
       });
-    }, 550);
+
+      if (res?.success && res.user) {
+        setAuthToken(res.token);
+        try {
+          localStorage.setItem(USER_SESSION_KEY, JSON.stringify(res.user));
+        } catch {
+          // ignore
+        }
+        setCurrentUser(res.user);
+        setFeedback({
+          type: "success",
+          text: `Account created! Welcome to V-Mind Fashion, ${res.user.name}.`
+        });
+      }
+    } catch (err) {
+      if (err.status) {
+        setFeedback({ type: "error", text: err.message || "Failed to register account." });
+      } else {
+        setFeedback({
+          type: "error",
+          text: "Cannot reach backend server (http://localhost:5000). Make sure Express + MongoDB is running."
+        });
+      }
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleSignOut = () => {
-    try {
-      localStorage.removeItem("vmind_user_session");
-    } catch {
-      // ignore
-    }
+    clearAuthSession();
     setCurrentUser(null);
     setFeedback({ type: "info", text: "You have signed out of your account." });
   };

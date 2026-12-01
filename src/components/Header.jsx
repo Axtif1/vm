@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "./Logo";
 import { useCart } from "@/context/CartContext";
+import { apiRequest } from "@/utils/api";
 import { NAV_LINKS } from "@/data/products";
 import {
   Search,
@@ -36,7 +37,20 @@ export default function Header() {
       }
     };
 
+    const fetchNavFromApi = async () => {
+      try {
+        const res = await apiRequest("/config/nav_links");
+        if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
+          setNavLinks(res.data);
+          localStorage.setItem("vmind_nav_links", JSON.stringify(res.data));
+        }
+      } catch {
+        // Offline fallback already loaded
+      }
+    };
+
     loadNavLinks();
+    fetchNavFromApi();
 
     window.addEventListener("storage", loadNavLinks);
     window.addEventListener("vmind_nav_updated", loadNavLinks);
