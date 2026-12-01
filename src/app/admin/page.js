@@ -767,9 +767,12 @@ export default function AdminDashboardPage() {
         {/* Brand & Console Title (Fixed Top) */}
         <div className="admin-sidebar-header">
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            <Logo variant={adminTheme === "light" ? "dark" : "header"} style={{ height: "30px", width: "auto" }} />
+            <Logo
+              variant={adminTheme === "light" ? "emblem-dark" : "emblem-light"}
+              style={{ height: "32px", width: "32px", objectFit: "contain" }}
+            />
             <div>
-              <div style={{ fontSize: "9px", fontWeight: "800", letterSpacing: "0.15em", color: "#11716c", textTransform: "uppercase" }}>
+              <div style={{ fontSize: "9px", fontWeight: "800", letterSpacing: "0.15em", color: "var(--adm-accent-text)", textTransform: "uppercase" }}>
                 CONSOLE
               </div>
               <div className="admin-brand-title">
@@ -779,7 +782,7 @@ export default function AdminDashboardPage() {
           </div>
           <button
             onClick={() => setIsSidebarOpen(false)}
-            style={{ background: "none", border: "none", color: "#94a3b8", cursor: "pointer", display: "flex" }}
+            style={{ background: "none", border: "none", color: "var(--adm-text-muted)", cursor: "pointer", display: "flex" }}
             className="lg:hidden"
             aria-label="Close sidebar"
           >
@@ -829,7 +832,7 @@ export default function AdminDashboardPage() {
 
         {/* Sidebar Footer (Fixed Bottom) */}
         <div className="admin-sidebar-footer">
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "10px", color: "#64748b" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "10px", color: "var(--adm-text-dim)" }}>
             <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
               <span style={{ width: "7px", height: "7px", borderRadius: "9999px", backgroundColor: "#10b981", display: "inline-block" }} />
               Live Store
@@ -855,14 +858,14 @@ export default function AdminDashboardPage() {
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
             <button
               onClick={() => setIsSidebarOpen(true)}
-              style={{ background: "none", border: "none", color: "#cbd5e1", cursor: "pointer", display: "flex" }}
+              style={{ background: "none", border: "none", color: "var(--adm-text-secondary)", cursor: "pointer", display: "flex" }}
               className="lg:hidden"
               aria-label="Open sidebar"
             >
               <Menu style={{ width: "20px", height: "20px" }} />
             </button>
 
-            <h1 style={{ fontSize: "13px", fontWeight: "800", textTransform: "uppercase", letterSpacing: "0.08em", color: "#ffffff", margin: 0 }}>
+            <h1 className="admin-header-title">
               {activeTab === "dashboard" && "Store Overview & Performance"}
               {activeTab === "herobanner" && "Hero Video Banner & Cinematic Reel"}
               {activeTab === "navigation" && "Navigation Bar Menu & Collections"}
@@ -880,7 +883,7 @@ export default function AdminDashboardPage() {
           {/* Quick Search & Actions */}
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
             <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
-              <Search style={{ width: "14px", height: "14px", color: "#64748b", position: "absolute", left: "12px" }} />
+              <Search style={{ width: "14px", height: "14px", color: "var(--adm-text-dim)", position: "absolute", left: "12px" }} />
               <input
                 type="text"
                 placeholder="Search catalog, order #..."
@@ -1006,8 +1009,8 @@ export default function AdminDashboardPage() {
               fontSize: "12px"
             }}>
               <div>
-                <strong style={{ color: "#1ad1c7" }}>Express + MongoDB Backend Detected:</strong>{" "}
-                <span style={{ color: "#cbd5e1" }}>
+                <strong style={{ color: "var(--adm-accent-text)" }}>Express + MongoDB Backend Detected:</strong>{" "}
+                <span style={{ color: "var(--adm-text-secondary)" }}>
                   Authenticate as Store Admin to persist edits, orders, coupons &amp; products directly into MongoDB.
                 </span>
               </div>
@@ -1044,10 +1047,10 @@ export default function AdminDashboardPage() {
               backgroundColor: "rgba(16, 185, 129, 0.08)",
               border: "1px solid rgba(16, 185, 129, 0.25)",
               fontSize: "11px",
-              color: "#34d399"
+              color: "var(--adm-success-text)"
             }}>
               <span>● MongoDB Connected &amp; Authenticated as <strong>{adminUser.email}</strong></span>
-              <span style={{ fontSize: "10px", color: "#94a3b8", textTransform: "uppercase" }}>
+              <span style={{ fontSize: "10px", color: "var(--adm-text-muted)", textTransform: "uppercase" }}>
                 Live Database Sync Active
               </span>
             </div>
@@ -1093,7 +1096,7 @@ export default function AdminDashboardPage() {
                     <div key={kpi.title} className="admin-kpi-card">
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                         <span className="admin-kpi-title">{kpi.title}</span>
-                        <div style={{ padding: "8px", backgroundColor: "#0e131a", borderRadius: "8px", color: kpi.color, display: "flex" }}>
+                        <div className="admin-icon-box" style={{ color: kpi.color }}>
                           <Icon style={{ width: "16px", height: "16px" }} />
                         </div>
                       </div>
@@ -1111,12 +1114,12 @@ export default function AdminDashboardPage() {
 
               {/* Weekly Sales Velocity Chart */}
               <div className="admin-card" style={{ padding: "20px" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #1e2633", paddingBottom: "16px", marginBottom: "16px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--adm-border)", paddingBottom: "16px", marginBottom: "16px" }}>
                   <div>
                     <h3 className="admin-card-title">Weekly Sales Velocity</h3>
                     <p className="admin-card-subtitle">Live store turnover across prepaid UPI and Cash on Delivery</p>
                   </div>
-                  <span style={{ fontSize: "11px", fontWeight: "700", padding: "4px 10px", borderRadius: "9999px", backgroundColor: "rgba(17,113,108,0.2)", color: "#11716c", border: "1px solid rgba(17,113,108,0.4)" }}>
+                  <span style={{ fontSize: "11px", fontWeight: "700", padding: "4px 10px", borderRadius: "9999px", backgroundColor: "rgba(17,113,108,0.16)", color: "var(--adm-accent-text)", border: "1px solid rgba(17,113,108,0.35)" }}>
                     +18.4% WoW
                   </span>
                 </div>
@@ -1133,7 +1136,7 @@ export default function AdminDashboardPage() {
                     { day: "SUN", amount: "₹58.1K", pct: "85%" }
                   ].map((b) => (
                     <div key={b.day} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", height: "100%", justifyContent: "flex-end" }}>
-                      <span style={{ fontSize: "10px", fontWeight: "700", color: "#64748b" }}>{b.amount}</span>
+                      <span style={{ fontSize: "10px", fontWeight: "700", color: "var(--adm-text-dim)" }}>{b.amount}</span>
                       <div
                         style={{
                           height: b.pct,
@@ -1143,7 +1146,7 @@ export default function AdminDashboardPage() {
                           boxShadow: "0 4px 10px rgba(17,113,108,0.3)"
                         }}
                       />
-                      <span style={{ fontSize: "11px", fontWeight: "700", color: "#94a3b8" }}>{b.day}</span>
+                      <span style={{ fontSize: "11px", fontWeight: "700", color: "var(--adm-text-muted)" }}>{b.day}</span>
                     </div>
                   ))}
                 </div>
@@ -1161,7 +1164,7 @@ export default function AdminDashboardPage() {
                     </div>
                     <button
                       onClick={() => setActiveTab("orders")}
-                      style={{ fontSize: "11px", fontWeight: "700", color: "#11716c", background: "none", border: "none", cursor: "pointer", textTransform: "uppercase" }}
+                      style={{ fontSize: "11px", fontWeight: "700", color: "var(--adm-accent-text)", background: "none", border: "none", cursor: "pointer", textTransform: "uppercase" }}
                     >
                       View All
                     </button>
@@ -1181,14 +1184,14 @@ export default function AdminDashboardPage() {
                       <tbody>
                         {orders.slice(0, 5).map((ord) => (
                           <tr key={ord.id} className="admin-tr">
-                            <td className="admin-td" style={{ fontFamily: "monospace", fontWeight: "700", color: "#ffffff" }}>
+                            <td className="admin-td" style={{ fontFamily: "monospace", fontWeight: "700", color: "var(--adm-text)" }}>
                               {ord.id}
                             </td>
                             <td className="admin-td">
-                              <div style={{ fontWeight: "700", color: "#ffffff" }}>{ord.customer}</div>
-                              <div style={{ fontSize: "10px", color: "#64748b" }}>{ord.city}</div>
+                              <div style={{ fontWeight: "700", color: "var(--adm-text)" }}>{ord.customer}</div>
+                              <div style={{ fontSize: "10px", color: "var(--adm-text-dim)" }}>{ord.city}</div>
                             </td>
-                            <td className="admin-td" style={{ fontWeight: "800", color: "#ffffff" }}>
+                            <td className="admin-td" style={{ fontWeight: "800", color: "var(--adm-text)" }}>
                               {formatPrice(ord.total)}
                             </td>
                             <td className="admin-td">
@@ -1199,7 +1202,7 @@ export default function AdminDashboardPage() {
                             <td className="admin-td" style={{ textAlign: "right" }}>
                               <button
                                 onClick={() => setSelectedOrderDetails(ord)}
-                                style={{ background: "none", border: "none", color: "#94a3b8", cursor: "pointer", padding: "4px" }}
+                                style={{ background: "none", border: "none", color: "var(--adm-text-muted)", cursor: "pointer", padding: "4px" }}
                                 title="View Order"
                               >
                                 <Eye style={{ width: "16px", height: "16px" }} />
@@ -1214,7 +1217,7 @@ export default function AdminDashboardPage() {
 
                 {/* Top Performing Streetwear SKUs */}
                 <div className="admin-card" style={{ padding: "20px" }}>
-                  <div style={{ borderBottom: "1px solid #1e2633", paddingBottom: "12px", marginBottom: "16px" }}>
+                  <div style={{ borderBottom: "1px solid var(--adm-border)", paddingBottom: "12px", marginBottom: "16px" }}>
                     <h3 className="admin-card-title">Top Performing SKUs</h3>
                     <p className="admin-card-subtitle">By units sold & revenue</p>
                   </div>
@@ -1222,17 +1225,17 @@ export default function AdminDashboardPage() {
                   <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
                     {products.slice(0, 4).map((item, idx) => (
                       <div key={item.id} style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                        <span style={{ fontSize: "12px", fontWeight: "800", color: "#64748b", width: "16px" }}>
+                        <span style={{ fontSize: "12px", fontWeight: "800", color: "var(--adm-text-dim)", width: "16px" }}>
                           #{idx + 1}
                         </span>
-                        <div style={{ width: "44px", height: "44px", borderRadius: "6px", overflow: "hidden", backgroundColor: "#000", flexShrink: 0, border: "1px solid #1e2633" }}>
+                        <div style={{ width: "44px", height: "44px", borderRadius: "6px", overflow: "hidden", backgroundColor: "#000", flexShrink: 0, border: "1px solid var(--adm-border)" }}>
                           <img src={item.primaryImage} alt={item.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                         </div>
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontSize: "11px", fontWeight: "700", color: "#ffffff", textTransform: "uppercase", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                          <div style={{ fontSize: "11px", fontWeight: "700", color: "var(--adm-text)", textTransform: "uppercase", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                             {item.name}
                           </div>
-                          <div style={{ fontSize: "10px", color: "#64748b" }}>
+                          <div style={{ fontSize: "10px", color: "var(--adm-text-dim)" }}>
                             {formatPrice(item.price)} &bull; 240+ GSM
                           </div>
                         </div>
@@ -1291,14 +1294,14 @@ export default function AdminDashboardPage() {
                   
                   {/* Card 1: Copy & Visibility */}
                   <div className="admin-card" style={{ padding: "20px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", borderBottom: "1px solid #1e2633", paddingBottom: "12px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", borderBottom: "1px solid var(--adm-border)", paddingBottom: "12px" }}>
                       <h3 className="admin-card-title">Headlines &amp; Copy</h3>
-                      <label style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", fontSize: "12px", color: "#f1f5f9" }}>
+                      <label style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", fontSize: "12px", color: "var(--adm-text)" }}>
                         <input
                           type="checkbox"
                           checked={heroBanner.isVisible}
                           onChange={(e) => setHeroBanner({ ...heroBanner, isVisible: e.target.checked })}
-                          style={{ accentColor: "#11716c", width: "16px", height: "16px", cursor: "pointer" }}
+                          style={{ accentColor: "var(--adm-accent)", width: "16px", height: "16px", cursor: "pointer" }}
                         />
                         <span style={{ fontWeight: "700" }}>Enable on Homepage</span>
                       </label>
@@ -1343,7 +1346,7 @@ export default function AdminDashboardPage() {
 
                   {/* Card 2: Call-to-Action Buttons */}
                   <div className="admin-card" style={{ padding: "20px" }}>
-                    <h3 className="admin-card-title" style={{ marginBottom: "16px", borderBottom: "1px solid #1e2633", paddingBottom: "12px" }}>
+                    <h3 className="admin-card-title" style={{ marginBottom: "16px", borderBottom: "1px solid var(--adm-border)", paddingBottom: "12px" }}>
                       Call-to-Action Buttons
                     </h3>
 
@@ -1394,7 +1397,7 @@ export default function AdminDashboardPage() {
 
                   {/* Card 3: Cinematic Video Showcase */}
                   <div className="admin-card" style={{ padding: "20px" }}>
-                    <h3 className="admin-card-title" style={{ marginBottom: "16px", borderBottom: "1px solid #1e2633", paddingBottom: "12px" }}>
+                    <h3 className="admin-card-title" style={{ marginBottom: "16px", borderBottom: "1px solid var(--adm-border)", paddingBottom: "12px" }}>
                       Video Asset &amp; Poster
                     </h3>
 
@@ -1457,12 +1460,12 @@ export default function AdminDashboardPage() {
                 <div style={{ position: "sticky", top: "80px", display: "flex", flexDirection: "column", gap: "12px" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                      <Eye style={{ width: "14px", height: "14px", color: "#11716c" }} />
-                      <span style={{ fontSize: "11px", fontWeight: "800", textTransform: "uppercase", letterSpacing: "0.08em", color: "#ffffff" }}>
+                      <Eye style={{ width: "14px", height: "14px", color: "var(--adm-accent-text)" }} />
+                      <span style={{ fontSize: "11px", fontWeight: "800", textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--adm-text)" }}>
                         Live Storefront Preview
                       </span>
                     </div>
-                    <span style={{ fontSize: "10px", color: "#64748b", fontFamily: "monospace" }}>
+                    <span style={{ fontSize: "10px", color: "var(--adm-text-dim)", fontFamily: "monospace" }}>
                       WYSIWYG Cinematic Mode
                     </span>
                   </div>
@@ -1616,7 +1619,7 @@ export default function AdminDashboardPage() {
                   </div>
 
                   {/* Quick Tip */}
-                  <div style={{ fontSize: "11px", color: "#64748b", padding: "10px", backgroundColor: "#0e131a", borderRadius: "8px", border: "1px solid #1e2633" }}>
+                  <div className="admin-protip-box">
                     💡 <strong>Pro-Tip:</strong> Clicking <em>&quot;Publish Changes&quot;</em> automatically broadcasts your new hero video and headline to any live customer tab in real-time.
                   </div>
                 </div>
@@ -1672,20 +1675,10 @@ export default function AdminDashboardPage() {
               </div>
 
               {/* Notice Banner on Campaign Links */}
-              <div style={{
-                backgroundColor: "#101621",
-                border: "1px solid #1e293b",
-                borderRadius: "10px",
-                padding: "14px 18px",
-                display: "flex",
-                alignItems: "center",
-                gap: "12px",
-                fontSize: "12px",
-                color: "#94a3b8"
-              }}>
+              <div className="admin-notice-box">
                 <span style={{ fontSize: "18px" }}>🔥</span>
                 <div>
-                  <strong style={{ color: "#ffffff" }}>Featured Collection Links:</strong> You can edit, rename, or redirect promotional menu items such as <span style={{ color: "#11716c", fontWeight: "700" }}>WINTER COLLECTION</span> and <span style={{ color: "#11716c", fontWeight: "700" }}>THE ₹1499 COLLECTION</span> anytime to match new season drops.
+                  <strong style={{ color: "var(--adm-text)" }}>Featured Collection Links:</strong> You can edit, rename, or redirect promotional menu items such as <span style={{ color: "var(--adm-accent-text)", fontWeight: "700" }}>WINTER COLLECTION</span> and <span style={{ color: "var(--adm-accent-text)", fontWeight: "700" }}>THE ₹1499 COLLECTION</span> anytime to match new season drops.
                 </div>
               </div>
 
@@ -1701,7 +1694,7 @@ export default function AdminDashboardPage() {
                         className="admin-card"
                         style={{
                           padding: "16px 20px",
-                          border: isCampaignLink ? "1px solid #11716c" : "1px solid #1e2633"
+                          border: isCampaignLink ? "1px solid var(--adm-accent)" : "1px solid var(--adm-border)"
                         }}
                       >
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
@@ -1710,8 +1703,8 @@ export default function AdminDashboardPage() {
                               width: "20px",
                               height: "20px",
                               borderRadius: "9999px",
-                              backgroundColor: isCampaignLink ? "#11716c" : "#1e2633",
-                              color: "#fff",
+                              backgroundColor: isCampaignLink ? "var(--adm-accent)" : "var(--adm-border-strong)",
+                              color: isCampaignLink ? "#ffffff" : "var(--adm-text)",
                               fontSize: "10px",
                               fontWeight: "800",
                               display: "inline-flex",
@@ -1720,7 +1713,7 @@ export default function AdminDashboardPage() {
                             }}>
                               {idx + 1}
                             </span>
-                            <span style={{ fontSize: "12px", fontWeight: "800", textTransform: "uppercase", color: "#ffffff" }}>
+                            <span style={{ fontSize: "12px", fontWeight: "800", textTransform: "uppercase", color: "var(--adm-text)" }}>
                               {item.label}
                             </span>
                             {isCampaignLink && (
@@ -1728,8 +1721,8 @@ export default function AdminDashboardPage() {
                                 fontSize: "9px",
                                 fontWeight: "800",
                                 textTransform: "uppercase",
-                                backgroundColor: "rgba(17, 113, 108, 0.2)",
-                                color: "#11716c",
+                                backgroundColor: "rgba(17, 113, 108, 0.16)",
+                                color: "var(--adm-accent-text)",
                                 padding: "2px 6px",
                                 borderRadius: "4px"
                               }}>
@@ -1742,7 +1735,7 @@ export default function AdminDashboardPage() {
                             <button
                               type="button"
                               onClick={() => handleDeleteNavLink(idx)}
-                              style={{ background: "none", border: "none", color: "#f87171", cursor: "pointer", padding: "4px" }}
+                              style={{ background: "none", border: "none", color: "var(--adm-danger-text)", cursor: "pointer", padding: "4px" }}
                               title="Delete menu link"
                             >
                               <Trash2 style={{ width: "15px", height: "15px" }} />
@@ -1776,7 +1769,7 @@ export default function AdminDashboardPage() {
                         </div>
 
                         {item.children && (
-                          <div style={{ marginTop: "8px", fontSize: "10px", color: "#64748b" }}>
+                          <div style={{ marginTop: "8px", fontSize: "10px", color: "var(--adm-text-dim)" }}>
                             📁 <em>Dropdown container with {item.children.length} submenu categories (managed via catalog).</em>
                           </div>
                         )}
@@ -1799,12 +1792,12 @@ export default function AdminDashboardPage() {
                 <div style={{ position: "sticky", top: "80px", display: "flex", flexDirection: "column", gap: "12px" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                      <Eye style={{ width: "14px", height: "14px", color: "#11716c" }} />
-                      <span style={{ fontSize: "11px", fontWeight: "800", textTransform: "uppercase", letterSpacing: "0.08em", color: "#ffffff" }}>
+                      <Eye style={{ width: "14px", height: "14px", color: "var(--adm-accent-text)" }} />
+                      <span style={{ fontSize: "11px", fontWeight: "800", textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--adm-text)" }}>
                         Storefront Navbar Preview
                       </span>
                     </div>
-                    <span style={{ fontSize: "10px", color: "#64748b", fontFamily: "monospace" }}>
+                    <span style={{ fontSize: "10px", color: "var(--adm-text-dim)", fontFamily: "monospace" }}>
                       Desktop &amp; Mobile Synced
                     </span>
                   </div>
@@ -1859,7 +1852,7 @@ export default function AdminDashboardPage() {
                   </div>
 
                   {/* Quick Tip */}
-                  <div style={{ fontSize: "11px", color: "#64748b", padding: "10px", backgroundColor: "#0e131a", borderRadius: "8px", border: "1px solid #1e2633" }}>
+                  <div className="admin-protip-box">
                     💡 <strong>Pro-Tip:</strong> Any changes made to menu labels (e.g. changing <em>WINTER COLLECTION</em> to <em>SUMMER &apos;26</em> or altering <em>THE ₹1499 COLLECTION</em>) update simultaneously on desktop and mobile drawer menus.
                   </div>
                 </div>
@@ -1871,8 +1864,8 @@ export default function AdminDashboardPage() {
           {activeTab === "products" && (
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontSize: "12px", color: "#94a3b8" }}>
-                  Showing <strong style={{ color: "#fff" }}>{filteredProducts.length}</strong> products in catalog
+                <span style={{ fontSize: "12px", color: "var(--adm-text-muted)" }}>
+                  Showing <strong style={{ color: "var(--adm-text)" }}>{filteredProducts.length}</strong> products in catalog
                 </span>
                 <button
                   onClick={() => setIsAddProductOpen(true)}
@@ -1902,33 +1895,33 @@ export default function AdminDashboardPage() {
                         <tr key={p.id} className="admin-tr">
                           <td className="admin-td">
                             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                              <div style={{ width: "44px", height: "44px", borderRadius: "6px", overflow: "hidden", backgroundColor: "#000", flexShrink: 0, border: "1px solid #1e2633" }}>
+                              <div style={{ width: "44px", height: "44px", borderRadius: "6px", overflow: "hidden", backgroundColor: "#000", flexShrink: 0, border: "1px solid var(--adm-border)" }}>
                                 <img src={p.primaryImage} alt={p.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                               </div>
                               <div style={{ minWidth: 0 }}>
                                 <Link
                                   href={`/products/${p.id}`}
                                   target="_blank"
-                                  style={{ fontWeight: "700", color: "#ffffff", textTransform: "uppercase", textDecoration: "none" }}
+                                  style={{ fontWeight: "700", color: "var(--adm-text)", textTransform: "uppercase", textDecoration: "none" }}
                                 >
                                   {p.name}
                                 </Link>
-                                <div style={{ fontSize: "10px", color: "#64748b" }}>
+                                <div style={{ fontSize: "10px", color: "var(--adm-text-dim)" }}>
                                   {p.sizes?.join(", ") || "XS, S, M, L, XL"}
                                 </div>
                               </div>
                             </div>
                           </td>
-                          <td className="admin-td" style={{ fontFamily: "monospace", color: "#94a3b8", textTransform: "uppercase" }}>
+                          <td className="admin-td" style={{ fontFamily: "monospace", color: "var(--adm-text-muted)", textTransform: "uppercase" }}>
                             {p.id}
                           </td>
                           <td className="admin-td" style={{ textTransform: "uppercase", fontWeight: "600" }}>
                             {p.category}
                           </td>
-                          <td className="admin-td" style={{ fontWeight: "800", color: "#ffffff" }}>
+                          <td className="admin-td" style={{ fontWeight: "800", color: "var(--adm-text)" }}>
                             {formatPrice(p.price)}
                           </td>
-                          <td className="admin-td" style={{ color: "#64748b", textDecoration: "line-through" }}>
+                          <td className="admin-td" style={{ color: "var(--adm-text-dim)", textDecoration: "line-through" }}>
                             {p.originalPrice ? formatPrice(p.originalPrice) : "—"}
                           </td>
                           <td className="admin-td">
@@ -1940,7 +1933,7 @@ export default function AdminDashboardPage() {
                           <td className="admin-td" style={{ textAlign: "right" }}>
                             <button
                               onClick={() => handleDeleteProduct(p.id)}
-                              style={{ background: "none", border: "none", color: "#f87171", cursor: "pointer", padding: "4px" }}
+                              style={{ background: "none", border: "none", color: "var(--adm-danger-text)", cursor: "pointer", padding: "4px" }}
                               title="Delete product"
                             >
                               <Trash2 style={{ width: "16px", height: "16px" }} />
@@ -1963,18 +1956,7 @@ export default function AdminDashboardPage() {
                   <button
                     key={st}
                     onClick={() => setOrderFilter(st)}
-                    style={{
-                      padding: "6px 16px",
-                      borderRadius: "9999px",
-                      fontSize: "11px",
-                      fontWeight: "700",
-                      textTransform: "uppercase",
-                      letterSpacing: "0.06em",
-                      border: "none",
-                      cursor: "pointer",
-                      backgroundColor: orderFilter === st ? "#11716c" : "#171f2b",
-                      color: "#ffffff"
-                    }}
+                    className={`admin-filter-pill ${orderFilter === st ? "active" : ""}`}
                   >
                     {st}
                   </button>
@@ -1999,15 +1981,15 @@ export default function AdminDashboardPage() {
                     <tbody>
                       {filteredOrders.map((ord) => (
                         <tr key={ord.id} className="admin-tr">
-                          <td className="admin-td" style={{ fontFamily: "monospace", fontWeight: "700", color: "#ffffff" }}>
+                          <td className="admin-td" style={{ fontFamily: "monospace", fontWeight: "700", color: "var(--adm-text)" }}>
                             {ord.id}
                           </td>
-                          <td className="admin-td" style={{ fontSize: "11px", color: "#64748b" }}>
+                          <td className="admin-td" style={{ fontSize: "11px", color: "var(--adm-text-dim)" }}>
                             {ord.date}
                           </td>
                           <td className="admin-td">
-                            <div style={{ fontWeight: "700", color: "#ffffff" }}>{ord.customer}</div>
-                            <div style={{ fontSize: "10px", color: "#64748b" }}>{ord.city}</div>
+                            <div style={{ fontWeight: "700", color: "var(--adm-text)" }}>{ord.customer}</div>
+                            <div style={{ fontSize: "10px", color: "var(--adm-text-dim)" }}>{ord.city}</div>
                           </td>
                           <td className="admin-td">
                             {ord.items.map((it, idx) => (
@@ -2016,26 +1998,26 @@ export default function AdminDashboardPage() {
                               </div>
                             ))}
                           </td>
-                          <td className="admin-td" style={{ fontSize: "11px", color: "#94a3b8" }}>
+                          <td className="admin-td" style={{ fontSize: "11px", color: "var(--adm-text-muted)" }}>
                             {ord.payment}
                           </td>
-                          <td className="admin-td" style={{ fontWeight: "800", color: "#ffffff" }}>
+                          <td className="admin-td" style={{ fontWeight: "800", color: "var(--adm-text)" }}>
                             {formatPrice(ord.total)}
                           </td>
                           <td className="admin-td">
                             <select
                               value={ord.status}
                               onChange={(e) => handleUpdateOrderStatus(ord.id, e.target.value)}
+                              className="admin-status-select"
                               style={{
-                                padding: "4px 8px",
-                                borderRadius: "9999px",
-                                fontSize: "10px",
-                                fontWeight: "700",
-                                textTransform: "uppercase",
-                                backgroundColor: "#171f2b",
-                                color: ord.status === "Delivered" ? "#34d399" : ord.status === "Shipped" ? "#22d3ee" : "#fbbf24",
-                                border: "1px solid #1e2633",
-                                cursor: "pointer"
+                                color:
+                                  ord.status === "Delivered"
+                                    ? "var(--adm-success-text)"
+                                    : ord.status === "Shipped"
+                                      ? "var(--adm-info-text)"
+                                      : ord.status === "Cancelled"
+                                        ? "var(--adm-danger-text)"
+                                        : "var(--adm-warning-text)"
                               }}
                             >
                               <option value="Processing">Processing</option>
@@ -2047,7 +2029,7 @@ export default function AdminDashboardPage() {
                           <td className="admin-td" style={{ textAlign: "right" }}>
                             <button
                               onClick={() => setSelectedOrderDetails(ord)}
-                              style={{ background: "none", border: "none", color: "#94a3b8", cursor: "pointer", padding: "4px" }}
+                              style={{ background: "none", border: "none", color: "var(--adm-text-muted)", cursor: "pointer", padding: "4px" }}
                               title="Full Order Details"
                             >
                               <Eye style={{ width: "16px", height: "16px" }} />
@@ -2108,14 +2090,14 @@ export default function AdminDashboardPage() {
                   
                   {/* Card: Visibility & Eyebrow */}
                   <div className="admin-card" style={{ padding: "20px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", borderBottom: "1px solid #1e2633", paddingBottom: "12px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", borderBottom: "1px solid var(--adm-border)", paddingBottom: "12px" }}>
                       <h3 className="admin-card-title">Banner Display &amp; Copy</h3>
-                      <label style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", fontSize: "12px", color: "#f1f5f9" }}>
+                      <label style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", fontSize: "12px", color: "var(--adm-text)" }}>
                         <input
                           type="checkbox"
                           checked={campaignBanner.isVisible}
                           onChange={(e) => setCampaignBanner({ ...campaignBanner, isVisible: e.target.checked })}
-                          style={{ accentColor: "#11716c", width: "16px", height: "16px", cursor: "pointer" }}
+                          style={{ accentColor: "var(--adm-accent)", width: "16px", height: "16px", cursor: "pointer" }}
                         />
                         <span style={{ fontWeight: "700" }}>Enable on Homepage</span>
                       </label>
@@ -2160,7 +2142,7 @@ export default function AdminDashboardPage() {
 
                   {/* Card: Call-to-Action Buttons */}
                   <div className="admin-card" style={{ padding: "20px" }}>
-                    <h3 className="admin-card-title" style={{ marginBottom: "16px", borderBottom: "1px solid #1e2633", paddingBottom: "12px" }}>
+                    <h3 className="admin-card-title" style={{ marginBottom: "16px", borderBottom: "1px solid var(--adm-border)", paddingBottom: "12px" }}>
                       Call-to-Action Buttons
                     </h3>
 
@@ -2211,7 +2193,7 @@ export default function AdminDashboardPage() {
 
                   {/* Card: Video Showcase & Overlay Badges */}
                   <div className="admin-card" style={{ padding: "20px" }}>
-                    <h3 className="admin-card-title" style={{ marginBottom: "16px", borderBottom: "1px solid #1e2633", paddingBottom: "12px" }}>
+                    <h3 className="admin-card-title" style={{ marginBottom: "16px", borderBottom: "1px solid var(--adm-border)", paddingBottom: "12px" }}>
                       Video Showcase &amp; Badges
                     </h3>
 
@@ -2298,12 +2280,12 @@ export default function AdminDashboardPage() {
                 <div style={{ position: "sticky", top: "80px", display: "flex", flexDirection: "column", gap: "12px" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                      <Eye style={{ width: "14px", height: "14px", color: "#11716c" }} />
-                      <span style={{ fontSize: "11px", fontWeight: "800", textTransform: "uppercase", letterSpacing: "0.08em", color: "#ffffff" }}>
+                      <Eye style={{ width: "14px", height: "14px", color: "var(--adm-accent-text)" }} />
+                      <span style={{ fontSize: "11px", fontWeight: "800", textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--adm-text)" }}>
                         Live Storefront Preview
                       </span>
                     </div>
-                    <span style={{ fontSize: "10px", color: "#64748b", fontFamily: "monospace" }}>
+                    <span style={{ fontSize: "10px", color: "var(--adm-text-dim)", fontFamily: "monospace" }}>
                       WYSIWYG Real-Time
                     </span>
                   </div>
@@ -2450,7 +2432,7 @@ export default function AdminDashboardPage() {
                   </div>
 
                   {/* Quick Tip */}
-                  <div style={{ fontSize: "11px", color: "#64748b", padding: "10px", backgroundColor: "#0e131a", borderRadius: "8px", border: "1px solid #1e2633" }}>
+                  <div className="admin-protip-box">
                     💡 <strong>Pro-Tip:</strong> Clicking <em>&quot;Publish Changes&quot;</em> automatically broadcasts your new banner copy to the live homepage without page refresh.
                   </div>
                 </div>
@@ -2512,14 +2494,14 @@ export default function AdminDashboardPage() {
                   
                   {/* Card: Section Header & Visibility */}
                   <div className="admin-card" style={{ padding: "20px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", borderBottom: "1px solid #1e2633", paddingBottom: "12px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", borderBottom: "1px solid var(--adm-border)", paddingBottom: "12px" }}>
                       <h3 className="admin-card-title">Section Headings &amp; Display</h3>
-                      <label style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", fontSize: "12px", color: "#f1f5f9" }}>
+                      <label style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", fontSize: "12px", color: "var(--adm-text)" }}>
                         <input
                           type="checkbox"
                           checked={categorySection.isVisible}
                           onChange={(e) => setCategorySection({ ...categorySection, isVisible: e.target.checked })}
-                          style={{ accentColor: "#11716c", width: "16px", height: "16px", cursor: "pointer" }}
+                          style={{ accentColor: "var(--adm-accent)", width: "16px", height: "16px", cursor: "pointer" }}
                         />
                         <span style={{ fontWeight: "700" }}>Enable on Homepage</span>
                       </label>
@@ -2552,14 +2534,14 @@ export default function AdminDashboardPage() {
                   {/* Tile Cards */}
                   {categorySection.tiles?.map((tile, idx) => (
                     <div key={tile.id || idx} className="admin-card" style={{ padding: "20px" }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px", borderBottom: "1px solid #1e2633", paddingBottom: "10px" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px", borderBottom: "1px solid var(--adm-border)", paddingBottom: "10px" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                           <span style={{
                             width: "22px",
                             height: "22px",
                             borderRadius: "9999px",
-                            backgroundColor: "#11716c",
-                            color: "#fff",
+                            backgroundColor: "var(--adm-accent)",
+                            color: "#ffffff",
                             fontSize: "11px",
                             fontWeight: "800",
                             display: "inline-flex",
@@ -2568,7 +2550,7 @@ export default function AdminDashboardPage() {
                           }}>
                             {idx + 1}
                           </span>
-                          <span style={{ fontSize: "12px", fontWeight: "800", textTransform: "uppercase", color: "#ffffff" }}>
+                          <span style={{ fontSize: "12px", fontWeight: "800", textTransform: "uppercase", color: "var(--adm-text)" }}>
                             {tile.title || `Tile #${idx + 1}`}
                           </span>
                         </div>
@@ -2577,7 +2559,7 @@ export default function AdminDashboardPage() {
                           <button
                             type="button"
                             onClick={() => handleDeleteTile(idx)}
-                            style={{ background: "none", border: "none", color: "#f87171", cursor: "pointer", padding: "4px" }}
+                            style={{ background: "none", border: "none", color: "var(--adm-danger-text)", cursor: "pointer", padding: "4px" }}
                             title="Delete this tile"
                           >
                             <Trash2 style={{ width: "16px", height: "16px" }} />
@@ -2673,12 +2655,12 @@ export default function AdminDashboardPage() {
                 <div style={{ position: "sticky", top: "80px", display: "flex", flexDirection: "column", gap: "12px" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                      <Eye style={{ width: "14px", height: "14px", color: "#11716c" }} />
-                      <span style={{ fontSize: "11px", fontWeight: "800", textTransform: "uppercase", letterSpacing: "0.08em", color: "#ffffff" }}>
+                      <Eye style={{ width: "14px", height: "14px", color: "var(--adm-accent-text)" }} />
+                      <span style={{ fontSize: "11px", fontWeight: "800", textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--adm-text)" }}>
                         Storefront Live Preview
                       </span>
                     </div>
-                    <span style={{ fontSize: "10px", color: "#64748b", fontFamily: "monospace" }}>
+                    <span style={{ fontSize: "10px", color: "var(--adm-text-dim)", fontFamily: "monospace" }}>
                       {categorySection.tiles?.length} Tiles Active
                     </span>
                   </div>
@@ -2813,7 +2795,7 @@ export default function AdminDashboardPage() {
                   </div>
 
                   {/* Quick Tip */}
-                  <div style={{ fontSize: "11px", color: "#64748b", padding: "10px", backgroundColor: "#0e131a", borderRadius: "8px", border: "1px solid #1e2633" }}>
+                  <div className="admin-protip-box">
                     💡 <strong>Pro-Tip:</strong> Changes publish instantly across your store. Customers see updated tiles without needing to refresh.
                   </div>
                 </div>
@@ -2875,7 +2857,7 @@ export default function AdminDashboardPage() {
                   
                   {/* Card: Header Titles & Unit */}
                   <div className="admin-card" style={{ padding: "20px" }}>
-                    <h3 className="admin-card-title" style={{ marginBottom: "16px", borderBottom: "1px solid #1e2633", paddingBottom: "12px" }}>
+                    <h3 className="admin-card-title" style={{ marginBottom: "16px", borderBottom: "1px solid var(--adm-border)", paddingBottom: "12px" }}>
                       Modal Header &amp; Button Text
                     </h3>
 
@@ -2933,7 +2915,7 @@ export default function AdminDashboardPage() {
 
                   {/* Card: Measurements Table */}
                   <div className="admin-card" style={{ padding: "20px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", borderBottom: "1px solid #1e2633", paddingBottom: "12px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", borderBottom: "1px solid var(--adm-border)", paddingBottom: "12px" }}>
                       <div>
                         <h3 className="admin-card-title">Size Chart Measurements ({sizeGuide.unit})</h3>
                         <p className="admin-card-subtitle">Directly edit chest, body length, and shoulder specifications per size.</p>
@@ -3007,7 +2989,7 @@ export default function AdminDashboardPage() {
                                   <button
                                     type="button"
                                     onClick={() => handleDeleteSizeRow(idx)}
-                                    style={{ background: "none", border: "none", color: "#f87171", cursor: "pointer", padding: "4px" }}
+                                    style={{ background: "none", border: "none", color: "var(--adm-danger-text)", cursor: "pointer", padding: "4px" }}
                                     title="Delete row"
                                   >
                                     <Trash2 style={{ width: "16px", height: "16px" }} />
@@ -3026,12 +3008,12 @@ export default function AdminDashboardPage() {
                 <div style={{ position: "sticky", top: "80px", display: "flex", flexDirection: "column", gap: "12px" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                      <Eye style={{ width: "14px", height: "14px", color: "#11716c" }} />
-                      <span style={{ fontSize: "11px", fontWeight: "800", textTransform: "uppercase", letterSpacing: "0.08em", color: "#ffffff" }}>
+                      <Eye style={{ width: "14px", height: "14px", color: "var(--adm-accent-text)" }} />
+                      <span style={{ fontSize: "11px", fontWeight: "800", textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--adm-text)" }}>
                         Storefront Dialog Preview
                       </span>
                     </div>
-                    <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", color: "#11716c", fontSize: "11px", fontWeight: "700", textTransform: "uppercase" }}>
+                    <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", color: "var(--adm-accent-text)", fontSize: "11px", fontWeight: "700", textTransform: "uppercase" }}>
                       <Ruler style={{ width: "13px", height: "13px" }} />
                       <span>{sizeGuide.buttonText || "Size Guide"}</span>
                     </div>
@@ -3114,7 +3096,7 @@ export default function AdminDashboardPage() {
                   </div>
 
                   {/* Quick Tip */}
-                  <div style={{ fontSize: "11px", color: "#64748b", padding: "10px", backgroundColor: "#0e131a", borderRadius: "8px", border: "1px solid #1e2633" }}>
+                  <div className="admin-protip-box">
                     💡 <strong>Pro-Tip:</strong> Updating measurements here syncs live across every single product page and the Quick-Add dialog without needing to redeploy.
                   </div>
                 </div>
@@ -3126,7 +3108,7 @@ export default function AdminDashboardPage() {
           {activeTab === "discounts" && (
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontSize: "12px", color: "#94a3b8" }}>Active promotional codes and coupon campaigns</span>
+                <span style={{ fontSize: "12px", color: "var(--adm-text-muted)" }}>Active promotional codes and coupon campaigns</span>
                 <button
                   onClick={() => setIsAddCouponOpen(true)}
                   className="admin-pill-btn"
@@ -3152,16 +3134,16 @@ export default function AdminDashboardPage() {
                     <tbody>
                       {coupons.map((c) => (
                         <tr key={c.code} className="admin-tr">
-                          <td className="admin-td" style={{ fontFamily: "monospace", fontWeight: "700", color: "#ffffff" }}>
+                          <td className="admin-td" style={{ fontFamily: "monospace", fontWeight: "700", color: "var(--adm-text)" }}>
                             {c.code}
                           </td>
-                          <td className="admin-td" style={{ fontWeight: "700", color: "#34d399" }}>
+                          <td className="admin-td" style={{ fontWeight: "700", color: "var(--adm-success-text)" }}>
                             {c.type === "shipping" ? "Free Shipping" : `${c.discount}% OFF`}
                           </td>
-                          <td className="admin-td" style={{ textTransform: "uppercase", fontSize: "10px", color: "#94a3b8" }}>
+                          <td className="admin-td" style={{ textTransform: "uppercase", fontSize: "10px", color: "var(--adm-text-muted)" }}>
                             {c.type}
                           </td>
-                          <td className="admin-td" style={{ color: "#ffffff" }}>
+                          <td className="admin-td" style={{ color: "var(--adm-text)" }}>
                             {c.uses} orders
                           </td>
                           <td className="admin-td">
@@ -3170,7 +3152,7 @@ export default function AdminDashboardPage() {
                           <td className="admin-td" style={{ textAlign: "right" }}>
                             <button
                               onClick={() => handleDeleteCoupon(c.code)}
-                              style={{ background: "none", border: "none", color: "#f87171", cursor: "pointer", padding: "4px" }}
+                              style={{ background: "none", border: "none", color: "var(--adm-danger-text)", cursor: "pointer", padding: "4px" }}
                               title="Delete coupon"
                             >
                               <Trash2 style={{ width: "16px", height: "16px" }} />
@@ -3188,10 +3170,10 @@ export default function AdminDashboardPage() {
           {/* ==================== TAB 5: MEDIA & CLOUDINARY ==================== */}
           {activeTab === "media" && (
             <div className="admin-card" style={{ padding: "24px" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #1e2633", paddingBottom: "16px", marginBottom: "16px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--adm-border)", paddingBottom: "16px", marginBottom: "16px" }}>
                 <div>
                   <h3 className="admin-card-title">Cloudinary CDN Video Streaming</h3>
-                  <p className="admin-card-subtitle">Cloud Name: <strong style={{ color: "#fff" }}>dclmrpuiq</strong> &bull; Free Global CDN streaming</p>
+                  <p className="admin-card-subtitle">Cloud Name: <strong style={{ color: "var(--adm-text)" }}>dclmrpuiq</strong> &bull; Free Global CDN streaming</p>
                 </div>
                 <span className="status-badge status-delivered">Online &amp; Active</span>
               </div>
@@ -3203,16 +3185,16 @@ export default function AdminDashboardPage() {
                   { name: "campaign_winter_2.mp4", role: "Waffle Texture Details", cdn: "https://res.cloudinary.com/dclmrpuiq/video/upload/v1795388712/vmind/videos/campaign_winter_2.mp4" },
                   { name: "promo_reel_1.mp4", role: "Streetwear Motion Reel", cdn: "https://res.cloudinary.com/dclmrpuiq/video/upload/v1795388752/vmind/videos/promo_reel_1.mp4" }
                 ].map((vid) => (
-                  <div key={vid.name} style={{ padding: "14px", backgroundColor: "#0e131a", borderRadius: "8px", border: "1px solid #1e2633", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div key={vid.name} className="admin-media-tile">
                     <div>
-                      <div style={{ fontSize: "12px", fontWeight: "700", color: "#ffffff" }}>{vid.role}</div>
-                      <div style={{ fontSize: "10px", color: "#64748b", fontFamily: "monospace" }}>{vid.name}</div>
+                      <div style={{ fontSize: "12px", fontWeight: "700", color: "var(--adm-text)" }}>{vid.role}</div>
+                      <div style={{ fontSize: "10px", color: "var(--adm-text-dim)", fontFamily: "monospace" }}>{vid.name}</div>
                     </div>
                     <a
                       href={vid.cdn}
                       target="_blank"
                       rel="noreferrer"
-                      style={{ padding: "6px", backgroundColor: "#171f2b", color: "#11716c", borderRadius: "6px", display: "flex" }}
+                      style={{ padding: "6px", backgroundColor: "var(--adm-surface-elevated)", color: "var(--adm-accent-text)", borderRadius: "6px", display: "flex" }}
                     >
                       <ExternalLink style={{ width: "16px", height: "16px" }} />
                     </a>
@@ -3226,7 +3208,7 @@ export default function AdminDashboardPage() {
           {activeTab === "settings" && (
             <div style={{ display: "flex", flexDirection: "column", gap: "20px", maxWidth: "820px" }}>
               <div className="admin-card" style={{ padding: "24px" }}>
-                <h3 className="admin-card-title" style={{ borderBottom: "1px solid #1e2633", paddingBottom: "12px", marginBottom: "16px" }}>
+                <h3 className="admin-card-title" style={{ borderBottom: "1px solid var(--adm-border)", paddingBottom: "12px", marginBottom: "16px" }}>
                   Jaipur Headquarters &amp; Fulfillment
                 </h3>
 
@@ -3248,7 +3230,7 @@ export default function AdminDashboardPage() {
 
               {/* Customer Inquiries from /contact */}
               <div className="admin-card" style={{ padding: "24px" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #1e2633", paddingBottom: "12px", marginBottom: "16px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--adm-border)", paddingBottom: "12px", marginBottom: "16px" }}>
                   <div>
                     <h3 className="admin-card-title">Customer Contact Inquiries</h3>
                     <p className="admin-card-subtitle">Messages submitted from the /contact page stored in MongoDB</p>
@@ -3257,7 +3239,7 @@ export default function AdminDashboardPage() {
                 </div>
 
                 {inquiries.length === 0 ? (
-                  <p style={{ fontSize: "12px", color: "#64748b", margin: 0 }}>
+                  <p style={{ fontSize: "12px", color: "var(--adm-text-dim)", margin: 0 }}>
                     {backendStatus === "connected"
                       ? "No customer inquiries submitted yet."
                       : "Connect as Store Admin to load customer inquiries from MongoDB."}
@@ -3265,14 +3247,14 @@ export default function AdminDashboardPage() {
                 ) : (
                   <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                     {inquiries.map((inq) => (
-                      <div key={inq._id} style={{ padding: "14px", borderRadius: "8px", backgroundColor: "#0e131a", border: "1px solid #1e2633" }}>
+                      <div key={inq._id} className="admin-inquiry-tile">
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-                          <span style={{ fontWeight: "700", fontSize: "12px", color: "#ffffff" }}>
-                            {inq.name} <span style={{ color: "#64748b", fontWeight: "400" }}>({inq.email})</span>
+                          <span style={{ fontWeight: "700", fontSize: "12px", color: "var(--adm-text)" }}>
+                            {inq.name} <span style={{ color: "var(--adm-text-dim)", fontWeight: "400" }}>({inq.email})</span>
                           </span>
                           <span className="status-badge status-processing">{inq.status}</span>
                         </div>
-                        <p style={{ fontSize: "12px", color: "#cbd5e1", margin: 0, lineHeight: 1.5 }}>{inq.message}</p>
+                        <p style={{ fontSize: "12px", color: "var(--adm-text-secondary)", margin: 0, lineHeight: 1.5 }}>{inq.message}</p>
                       </div>
                     ))}
                   </div>
@@ -3288,9 +3270,9 @@ export default function AdminDashboardPage() {
       {isAddProductOpen && (
         <div className="admin-modal-overlay">
           <div className="admin-modal-box">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #1e2633", paddingBottom: "12px" }}>
-              <h3 style={{ fontSize: "14px", fontWeight: "800", textTransform: "uppercase", color: "#fff", margin: 0 }}>Add New Streetwear SKU</h3>
-              <button onClick={() => setIsAddProductOpen(false)} style={{ background: "none", border: "none", color: "#94a3b8", cursor: "pointer" }}>
+              <div className="admin-modal-header">
+                <h3 className="admin-modal-title">Add New Streetwear SKU</h3>
+                <button onClick={() => setIsAddProductOpen(false)} style={{ background: "none", border: "none", color: "var(--adm-text-muted)", cursor: "pointer" }}>
                 <X style={{ width: "18px", height: "18px" }} />
               </button>
             </div>
@@ -3358,7 +3340,7 @@ export default function AdminDashboardPage() {
               </div>
 
               <div style={{ display: "flex", gap: "16px", paddingTop: "8px" }}>
-                <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "#cbd5e1", cursor: "pointer" }}>
+                <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "var(--adm-text-secondary)", cursor: "pointer" }}>
                   <input
                     type="checkbox"
                     checked={newProduct.isNew}
@@ -3366,7 +3348,7 @@ export default function AdminDashboardPage() {
                   />
                   <span>Mark as New</span>
                 </label>
-                <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "#cbd5e1", cursor: "pointer" }}>
+                <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "var(--adm-text-secondary)", cursor: "pointer" }}>
                   <input
                     type="checkbox"
                     checked={newProduct.isBestseller}
@@ -3376,7 +3358,7 @@ export default function AdminDashboardPage() {
                 </label>
               </div>
 
-              <div style={{ display: "flex", gap: "10px", paddingTop: "12px", borderTop: "1px solid #1e2633" }}>
+              <div className="admin-modal-footer">
                 <button
                   type="button"
                   onClick={() => setIsAddProductOpen(false)}
@@ -3402,47 +3384,47 @@ export default function AdminDashboardPage() {
       {selectedOrderDetails && (
         <div className="admin-modal-overlay">
           <div className="admin-modal-box">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #1e2633", paddingBottom: "12px" }}>
+            <div className="admin-modal-header">
               <div>
-                <div style={{ fontSize: "11px", fontWeight: "700", color: "#11716c", fontFamily: "monospace" }}>
+                <div style={{ fontSize: "11px", fontWeight: "700", color: "var(--adm-accent-text)", fontFamily: "monospace" }}>
                   Order #{selectedOrderDetails.id}
                 </div>
-                <h3 style={{ fontSize: "14px", fontWeight: "800", color: "#fff", textTransform: "uppercase", margin: "2px 0 0" }}>
+                <h3 className="admin-modal-title" style={{ margin: "2px 0 0" }}>
                   {selectedOrderDetails.customer}
                 </h3>
               </div>
-              <button onClick={() => setSelectedOrderDetails(null)} style={{ background: "none", border: "none", color: "#94a3b8", cursor: "pointer" }}>
+              <button onClick={() => setSelectedOrderDetails(null)} style={{ background: "none", border: "none", color: "var(--adm-text-muted)", cursor: "pointer" }}>
                 <X style={{ width: "18px", height: "18px" }} />
               </button>
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: "12px", fontSize: "12px" }}>
-              <div style={{ padding: "12px", backgroundColor: "#141b24", borderRadius: "8px" }}>
+              <div style={{ padding: "12px", backgroundColor: "var(--adm-surface-elevated)", border: "1px solid var(--adm-border)", borderRadius: "8px" }}>
                 <div className="admin-form-label">Shipping Destination</div>
-                <div style={{ color: "#fff", marginTop: "2px" }}>{selectedOrderDetails.address}</div>
-                <div style={{ color: "#64748b", fontSize: "11px" }}>{selectedOrderDetails.email}</div>
+                <div style={{ color: "var(--adm-text)", marginTop: "2px" }}>{selectedOrderDetails.address}</div>
+                <div style={{ color: "var(--adm-text-dim)", fontSize: "11px" }}>{selectedOrderDetails.email}</div>
               </div>
 
               <div>
                 <div className="admin-form-label" style={{ marginBottom: "6px" }}>Purchased Items</div>
                 {selectedOrderDetails.items.map((item, idx) => (
-                  <div key={idx} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid #1e2633" }}>
+                  <div key={idx} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid var(--adm-border)" }}>
                     <div>
-                      <div style={{ color: "#fff", fontWeight: "700" }}>{item.name}</div>
-                      <div style={{ color: "#64748b", fontSize: "10px" }}>Size: {item.size} &bull; Qty: {item.qty}</div>
+                      <div style={{ color: "var(--adm-text)", fontWeight: "700" }}>{item.name}</div>
+                      <div style={{ color: "var(--adm-text-dim)", fontSize: "10px" }}>Size: {item.size} &bull; Qty: {item.qty}</div>
                     </div>
-                    <div style={{ color: "#fff", fontWeight: "700" }}>{formatPrice(item.price * item.qty)}</div>
+                    <div style={{ color: "var(--adm-text)", fontWeight: "700" }}>{formatPrice(item.price * item.qty)}</div>
                   </div>
                 ))}
               </div>
 
               <div style={{ display: "flex", justifyContent: "space-between", paddingTop: "8px", fontWeight: "800" }}>
                 <span>Order Total:</span>
-                <span style={{ color: "#34d399" }}>{formatPrice(selectedOrderDetails.total)}</span>
+                <span style={{ color: "var(--adm-success-text)" }}>{formatPrice(selectedOrderDetails.total)}</span>
               </div>
             </div>
 
-            <div style={{ display: "flex", justifyContent: "flex-end", paddingTop: "12px", borderTop: "1px solid #1e2633" }}>
+            <div className="admin-modal-footer" style={{ justifyContent: "flex-end" }}>
               <button
                 onClick={() => setSelectedOrderDetails(null)}
                 className="admin-outline-btn"
@@ -3458,17 +3440,17 @@ export default function AdminDashboardPage() {
       {isAdminLoginOpen && (
         <div className="admin-modal-overlay">
           <div className="admin-modal-box">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #1e2633", paddingBottom: "12px" }}>
-              <h3 style={{ fontSize: "14px", fontWeight: "800", textTransform: "uppercase", color: "#fff", margin: 0 }}>
+            <div className="admin-modal-header">
+              <h3 className="admin-modal-title">
                 Store Admin Authentication
               </h3>
-              <button onClick={() => setIsAdminLoginOpen(false)} style={{ background: "none", border: "none", color: "#94a3b8", cursor: "pointer" }}>
+              <button onClick={() => setIsAdminLoginOpen(false)} style={{ background: "none", border: "none", color: "var(--adm-text-muted)", cursor: "pointer" }}>
                 <X style={{ width: "18px", height: "18px" }} />
               </button>
             </div>
 
             {adminAuthError && (
-              <div style={{ padding: "10px", borderRadius: "8px", backgroundColor: "rgba(239,68,68,0.15)", color: "#fca5a5", fontSize: "11px" }}>
+              <div style={{ padding: "10px", borderRadius: "8px", backgroundColor: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.28)", color: "var(--adm-danger-text)", fontSize: "11px" }}>
                 {adminAuthError}
               </div>
             )}
@@ -3497,7 +3479,7 @@ export default function AdminDashboardPage() {
                 />
               </div>
 
-              <div style={{ display: "flex", gap: "10px", paddingTop: "12px", borderTop: "1px solid #1e2633" }}>
+              <div className="admin-modal-footer">
                 <button
                   type="button"
                   onClick={() => handleAdminSignIn(null, true)}
@@ -3523,9 +3505,9 @@ export default function AdminDashboardPage() {
       {isAddCouponOpen && (
         <div className="admin-modal-overlay">
           <div className="admin-modal-box">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #1e2633", paddingBottom: "12px" }}>
-              <h3 style={{ fontSize: "14px", fontWeight: "800", textTransform: "uppercase", color: "#fff", margin: 0 }}>Create Promo Coupon</h3>
-              <button onClick={() => setIsAddCouponOpen(false)} style={{ background: "none", border: "none", color: "#94a3b8", cursor: "pointer" }}>
+              <div className="admin-modal-header">
+                <h3 className="admin-modal-title">Create Promo Coupon</h3>
+                <button onClick={() => setIsAddCouponOpen(false)} style={{ background: "none", border: "none", color: "var(--adm-text-muted)", cursor: "pointer" }}>
                 <X style={{ width: "18px", height: "18px" }} />
               </button>
             </div>
@@ -3557,7 +3539,7 @@ export default function AdminDashboardPage() {
                 />
               </div>
 
-              <div style={{ display: "flex", gap: "10px", paddingTop: "12px", borderTop: "1px solid #1e2633" }}>
+              <div className="admin-modal-footer">
                 <button
                   type="button"
                   onClick={() => setIsAddCouponOpen(false)}

@@ -5,6 +5,8 @@ const { signToken, protect } = require("../middleware/auth");
 
 const router = express.Router();
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 async function getUserRecentOrders(user) {
   const orders = await Order.find({
     $or: [{ user: user._id }, { email: user.email }]
@@ -45,11 +47,11 @@ router.post("/register", async (req, res) => {
   try {
     const { name, email, phone, password } = req.body;
 
-    if (!name || !name.trim()) {
-      return res.status(400).json({ success: false, message: "Full name is required." });
+    if (!name || !name.trim() || name.trim().length < 2) {
+      return res.status(400).json({ success: false, message: "Please enter your full name." });
     }
-    if (!email || !email.includes("@")) {
-      return res.status(400).json({ success: false, message: "Valid email address is required." });
+    if (!email || !EMAIL_REGEX.test(email.trim())) {
+      return res.status(400).json({ success: false, message: "Please enter a valid email address." });
     }
     if (!password || password.length < 6) {
       return res.status(400).json({ success: false, message: "Password must be at least 6 characters long." });
@@ -77,7 +79,7 @@ router.post("/register", async (req, res) => {
       memberTier: "ARCHIVE MEMBER"
     });
 
-    const token = signToken(user);
+    const token = signToken(user, "7d");
     const recentOrders = await getUserRecentOrders(user);
 
     return res.status(201).json({
@@ -94,7 +96,7 @@ router.post("/register", async (req, res) => {
 // POST /api/auth/login
 router.post("/login", async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, rememberMe = true } = req.body;
 
     if (!email || !password) {
       return res.status(400).json({ success: false, message: "Email and password are required." });
@@ -110,18 +112,30 @@ router.post("/login", async (req, res) => {
       return res.status(401).json({ success: false, message: "Invalid email or password." });
     }
 
-    const token = signToken(user);
+    const expiresIn = rememberMe ? "30d" : "1d";
+    const token = signToken(user, expiresIn);
     const recentOrders = await getUserRecentOrders(user);
 
     return res.json({
       success: true,
       token,
+      expiresIn,
       user: formatUserResponse(user, recentOrders)
     });
   } catch (error) {
     console.error("Login error:", error);
     return res.status(500).json({ success: false, message: "Failed to sign in." });
   }
+});
+
+// GET /api/auth/verify - Verify active JWT token
+router.get("/verify", protect, (req, res) => {
+  return res.json({
+    success: true,
+    valid: true,
+    role: req.user.role,
+    exp: req.tokenPayload?.exp || null
+  });
 });
 
 // GET /api/auth/me
@@ -155,6 +169,41 @@ router.put("/profile", protect, async (req, res) => {
     });
   } catch (error) {
     return res.status(500).json({ success: false, message: "Failed to update profile." });
+  }
+});
+
+// PUT /api/auth/password - Change password (verifies current hash via bcrypt, hashes new password via pre-save hook)
+router.put("/password", protect, async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ success: false, message: "Current and new password are required." });
+    }
+    if (newPassword.length < 6) {
+      return res.status(400).json({ success: false, message: "New password must be at least 6 characters." });
+    }
+
+    const user = await User.findById(req.user._id).select("+password");
+    if (!user) {
+      return res.status(404).json({ success: false, message: "Account not found." });
+    }
+
+    const isMatch = await user.comparePassword(currentPassword);
+    if (!isMatch) {
+      return res.status(401).json({ success: false, message: "Current password is incorrect." });
+    }
+
+    user.password = newPassword;
+    await user.save();
+
+    const token = signToken(user);
+    return res.json({
+      success: true,
+      message: "Password updated and re-hashed successfully.",
+      token
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: "Failed to update password." });
   }
 });
 

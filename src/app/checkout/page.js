@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/utils/currency";
-import { apiRequest, USER_SESSION_KEY } from "@/utils/api";
+import { apiRequest, getUserSession } from "@/utils/api";
 import Logo from "@/components/Logo";
 import {
   ShieldCheck,
@@ -50,9 +50,8 @@ export default function CheckoutPage() {
   // Pre-fill contact details if user is signed in
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(USER_SESSION_KEY);
-      if (saved) {
-        const user = JSON.parse(saved);
+      const user = getUserSession();
+      if (user) {
         const parts = (user.name || "").trim().split(" ");
         setForm((prev) => ({
           ...prev,

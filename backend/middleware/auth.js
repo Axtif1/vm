@@ -3,7 +3,7 @@ const User = require("../models/User");
 
 const getJwtSecret = () => process.env.JWT_SECRET || "vmind_fashion_super_secret_key_2026";
 
-function signToken(user) {
+function signToken(user, expiresIn) {
   return jwt.sign(
     {
       userId: user._id.toString(),
@@ -11,7 +11,7 @@ function signToken(user) {
       role: user.role
     },
     getJwtSecret(),
-    { expiresIn: process.env.JWT_EXPIRES_IN || "7d" }
+    { expiresIn: expiresIn || process.env.JWT_EXPIRES_IN || "7d" }
   );
 }
 
@@ -32,6 +32,7 @@ async function protect(req, res, next) {
     }
 
     req.user = user;
+    req.tokenPayload = decoded;
     next();
   } catch (error) {
     return res.status(401).json({ success: false, message: "Invalid or expired session token" });
@@ -47,6 +48,7 @@ async function optionalAuth(req, res, next) {
       const user = await User.findById(decoded.userId).lean();
       if (user) {
         req.user = user;
+        req.tokenPayload = decoded;
       }
     }
   } catch (err) {
