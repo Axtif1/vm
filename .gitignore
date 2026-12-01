@@ -13,6 +13,19 @@
 /build
 /dist
 
+# Scratch, design reference & one-off utility scripts
+/scratch/
+/firvt-com-*
+/scripts/test_page.js
+/scripts/optimize_products.py
+/scripts/upload_to_cloudinary.js
+
+# Unused raw brand extraction artifacts
+/public/brand/1000315360.pdf
+/public/brand/extracted_raw_page1_img0.jpeg
+/public/brand/page_1.svg
+/public/brand/page_1_rendered_highres.png
+
 # Product Media & Assets
 /product_assets/
 /public/videos/
